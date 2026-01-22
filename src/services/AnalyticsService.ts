@@ -64,7 +64,7 @@ export class AnalyticsService {
   private debug: boolean = false;
 
   private queue: AnalyticsEvent[] = [];
-  private batchTimer?: NodeJS.Timeout;
+  private batchTimer?: ReturnType<typeof setInterval>;
   private isSending: boolean = false;
   private retryCount: number = 0;
 

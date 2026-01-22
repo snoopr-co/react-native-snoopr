@@ -1,5 +1,4 @@
 module.exports = {
-  preset: 'react-native',
   testEnvironment: 'node',
   modulePathIgnorePatterns: [
     '<rootDir>/lib/',
@@ -28,7 +27,6 @@ module.exports = {
       {
         presets: [
           ['@babel/preset-env', { targets: { node: 'current' } }],
-          '@babel/preset-flow',
           '@babel/preset-typescript',
           ['@babel/preset-react', { runtime: 'automatic' }],
         ],
@@ -38,5 +36,11 @@ module.exports = {
   transformIgnorePatterns: [
     'node_modules/(?!(react-native|@react-native|@react-native-async-storage)/)',
   ],
+  moduleNameMapper: {
+    '^react-native$': '<rootDir>/src/__mocks__/react-native.js',
+  },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  // Prevent worker crashes on Node.js v22
+  maxWorkers: 1,
+  workerIdleMemoryLimit: '512MB',
 };
