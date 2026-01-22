@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Build output
+lib/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+
+# Misc
+*.tgz
+.env
+.env.local
+
+# React Native
+*.xcworkspace
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+*.hmap
+*.ipa
+*.xcuserstate
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.moved-aside
+
+# Android
+*.iml
+.gradle/
+local.properties
+android/app/build/
+android/.gradle/
+android/.idea/
+
+# Turborepo
+.turbo/
