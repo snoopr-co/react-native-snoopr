@@ -1,40 +1,24 @@
 /**
  * Default Configuration for Snoopr SDK
  *
- * IMPORTANT: When publishing the SDK for production use, update these URLs
- * to point to production infrastructure.
- *
- * Current Environment: DEVELOPMENT
- *
- * To switch to production:
- * 1. Update ENVIRONMENT to 'production'
- * 2. Update API_BASE_URL to production API Gateway URL
- * 3. Update CDN_URL to production CloudFront domain
- * 4. Rebuild the SDK: npm run build
- * 5. Publish: npm publish
+ * Current Environment: PRODUCTION
  */
 
 /**
  * Current environment
- * Change this to 'production' when publishing for production use
+ * Note: This SDK always runs in production mode
  */
-export const ENVIRONMENT: 'development' | 'production' = 'development';
+export const ENVIRONMENT = 'production' as const;
 
 /**
  * API Gateway Base URL
- *
- * Development: https://api-dev.snoopr.co
- * Production: https://api.snoopr.co
  */
-export const API_BASE_URL = 'https://api-dev.snoopr.co';
+export const API_BASE_URL = 'https://api.snoopr.co';
 
 /**
  * CloudFront CDN URL for compiled stories
- *
- * Development: https://cdn-dev.snoopr.co
- * Production: https://cdn.snoopr.co
  */
-export const CDN_URL = 'https://cdn-dev.snoopr.co';
+export const CDN_URL = 'https://cdn.snoopr.co';
 
 /**
  * Analytics Endpoint URL
