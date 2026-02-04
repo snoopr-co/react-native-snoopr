@@ -118,18 +118,10 @@ export interface ImageElement extends BaseElement {
 // Button Element
 // =============================================================================
 
-export type ButtonActionType =
-  | 'next'
-  | 'previous'
-  | 'dismiss'
-  | 'complete'
-  | 'navigate'
-  | 'url'
-  | 'deeplink';
+export type ButtonActionType = 'next' | 'dismiss';
 
 export interface ButtonAction {
   type: ButtonActionType;
-  value?: string;
 }
 
 export interface ButtonElement extends BaseElement {
@@ -485,7 +477,7 @@ export interface TaskProgressElement extends BaseElement {
 // =============================================================================
 
 /**
- * Carousel Element - Horizontal scrollable images/cards
+ * Story Element - Horizontal scrollable images/cards
  */
 export interface CarouselElement extends BaseElement {
   type: 'carousel';

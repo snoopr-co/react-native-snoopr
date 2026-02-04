@@ -23,7 +23,7 @@ describe('react-native-snoopr', () => {
     });
 
     it('showScreen should show error when provider not found', () => {
-      Snoopr.showScreen('test-carousel');
+      Snoopr.showScreen('test-story');
 
       expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('SnooprProvider not found')
@@ -39,7 +39,7 @@ describe('react-native-snoopr', () => {
     });
 
     it('hasSeenScreen should return false when provider not found', async () => {
-      const result = await Snoopr.hasSeenScreen('test-carousel');
+      const result = await Snoopr.hasSeenScreen('test-story');
 
       expect(result).toBe(false);
       expect(console.error).toHaveBeenCalledWith(
@@ -49,7 +49,7 @@ describe('react-native-snoopr', () => {
 
     it('markScreenAsSeen should complete without error when provider not found', async () => {
       await expect(
-        Snoopr.markScreenAsSeen('test-carousel')
+        Snoopr.markScreenAsSeen('test-story')
       ).resolves.toBeUndefined();
       
       expect(console.error).toHaveBeenCalledWith(

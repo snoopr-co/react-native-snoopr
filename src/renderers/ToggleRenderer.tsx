@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { ToggleElement } from '../types/elements';
 
 interface ToggleRendererProps {
@@ -60,9 +61,17 @@ export function ToggleRenderer({ element, onToggleChange }: ToggleRendererProps)
     justifyContent: 'space-between',
   };
 
+  const { resolveColor } = usePropertyResolver();
+
+  // Resolve colors
+  const trackColorOn = resolveColor(element as any, 'trackColorOn', element.trackColorOn);
+  const trackColorOff = resolveColor(element as any, 'trackColorOff', element.trackColorOff);
+  const thumbColor = resolveColor(element as any, 'thumbColor', element.thumbColor);
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+
   const labelStyle: TextStyle = {
     fontSize: labelFontSize,
-    color: element.labelColor,
+    color: labelColor,
     flex: 1,
   };
 
@@ -70,7 +79,7 @@ export function ToggleRenderer({ element, onToggleChange }: ToggleRendererProps)
     width: trackWidth,
     height: trackHeight,
     borderRadius: trackHeight / 2,
-    backgroundColor: isOn ? element.trackColorOn : element.trackColorOff,
+    backgroundColor: isOn ? trackColorOn : trackColorOff,
     justifyContent: 'center',
     padding: thumbOffset,
   };
@@ -79,7 +88,7 @@ export function ToggleRenderer({ element, onToggleChange }: ToggleRendererProps)
     width: thumbSize,
     height: thumbSize,
     borderRadius: thumbSize / 2,
-    backgroundColor: element.thumbColor,
+    backgroundColor: thumbColor,
     alignSelf: isOn ? 'flex-end' : 'flex-start',
   };
 

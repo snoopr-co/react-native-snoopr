@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { useFontResolver } from '../hooks/useFontResolver';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { TextElement } from '../types/elements';
 
 interface TextRendererProps {
@@ -21,6 +23,7 @@ interface TextRendererProps {
  */
 export function TextRenderer({ element }: TextRendererProps) {
   const scaled = useScaledElement(element);
+  const font = useFontResolver(element);
 
   if (element.hidden) {
     return null;
@@ -29,6 +32,10 @@ export function TextRenderer({ element }: TextRendererProps) {
   const fontSize = scaled.fontSize ?? 16;
   const lineHeight = element.lineHeight ?? 1.2;
 
+  // Resolve color using theme aware resolver
+  const { resolveColor } = usePropertyResolver();
+  const color = resolveColor(element, 'color', element.color || '#000000');
+
   const style: TextStyle = {
     position: 'absolute',
     left: scaled.x,
@@ -36,13 +43,13 @@ export function TextRenderer({ element }: TextRendererProps) {
     width: scaled.width,
     minHeight: scaled.height, // Allow text to expand vertically if needed
     opacity: element.opacity,
-    fontSize,
-    fontFamily: element.fontFamily,
-    fontWeight: element.fontWeight ? String(element.fontWeight) as TextStyle['fontWeight'] : undefined,
-    lineHeight: lineHeight * fontSize,
-    letterSpacing: scaled.letterSpacing,
+    fontSize: fontSize,
+    fontFamily: font.fontFamily,
+    fontWeight: String(font.fontWeight) as TextStyle['fontWeight'],
+    lineHeight: font.lineHeight ? fontSize * font.lineHeight : lineHeight * fontSize,
+    letterSpacing: scaled.letterSpacing ?? font.letterSpacing,
     textAlign: element.textAlign,
-    color: element.color,
+    color: color,
   };
 
   return <Text style={style}>{element.content}</Text>;

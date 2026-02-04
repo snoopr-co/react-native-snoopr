@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { ButtonElement, ButtonAction } from '../types/elements';
 
 interface ButtonRendererProps {
@@ -17,7 +18,7 @@ interface ButtonRendererProps {
  * - Background color and border radius
  * - Text color and font size
  * - Opacity and active opacity
- * - Multiple action types (next, previous, dismiss, url, deeplink)
+ * - Action types (next, dismiss)
  * - Hidden state
  */
 export function ButtonRenderer({ element, onPress }: ButtonRendererProps) {
@@ -27,6 +28,11 @@ export function ButtonRenderer({ element, onPress }: ButtonRendererProps) {
     return null;
   }
 
+  // Resolve colors
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+  const backgroundColor = resolveBackgroundColor(element, element.backgroundColor || 'transparent');
+  const textColor = resolveColor(element, 'textColor', element.textColor || '#FFFFFF');
+
   const containerStyle: ViewStyle = {
     position: 'absolute',
     left: scaled.x,
@@ -34,7 +40,7 @@ export function ButtonRenderer({ element, onPress }: ButtonRendererProps) {
     width: scaled.width,
     height: scaled.height,
     opacity: element.opacity,
-    backgroundColor: element.backgroundColor,
+    backgroundColor: backgroundColor,
     borderRadius: scaled.borderRadius,
     justifyContent: 'center',
     alignItems: 'center',
@@ -42,7 +48,7 @@ export function ButtonRenderer({ element, onPress }: ButtonRendererProps) {
 
   const textStyle: TextStyle = {
     fontSize: scaled.fontSize,
-    color: element.textColor,
+    color: textColor,
     fontWeight: '600',
   };
 

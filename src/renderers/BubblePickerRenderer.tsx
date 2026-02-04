@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { BubblePickerElement } from '../types/elements';
 
 interface BubblePickerRendererProps {
@@ -99,6 +100,33 @@ export function BubblePickerRenderer({ element, onSelectionChange }: BubblePicke
     justifyContent: 'center',
   };
 
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+
+  // Resolve colors
+  const bubbleBackgroundColor = resolveBackgroundColor(
+    element as any,
+    element.bubbleBackgroundColor
+  );
+  const bubbleBackgroundColorSelected = resolveBackgroundColor(
+    element as any,
+    element.bubbleBackgroundColorSelected
+  );
+  const bubbleBackgroundColorPriority = resolveBackgroundColor(
+    element as any,
+    element.bubbleBackgroundColorPriority
+  );
+  const bubbleBorderColor = resolveColor(
+    element as any,
+    'bubbleBorderColor',
+    element.bubbleBorderColor
+  );
+  const bubbleBorderColorSelected = resolveColor(
+    element as any,
+    'bubbleBorderColorSelected',
+    element.bubbleBorderColorSelected
+  );
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+
   return (
     <View style={containerStyle}>
       {element.items.map((item) => {
@@ -106,15 +134,15 @@ export function BubblePickerRenderer({ element, onSelectionChange }: BubblePicke
         const isSelected = state === 'selected';
         const isPriority = state === 'priority';
 
-        let backgroundColor = element.bubbleBackgroundColor;
-        let borderColor = element.bubbleBorderColor;
+        let backgroundColor = bubbleBackgroundColor;
+        let borderColor = bubbleBorderColor;
 
-        if (isPriority && element.bubbleBackgroundColorPriority) {
-          backgroundColor = element.bubbleBackgroundColorPriority;
-          borderColor = element.bubbleBorderColorSelected;
+        if (isPriority && bubbleBackgroundColorPriority) {
+          backgroundColor = bubbleBackgroundColorPriority;
+          borderColor = bubbleBorderColorSelected;
         } else if (isSelected) {
-          backgroundColor = element.bubbleBackgroundColorSelected;
-          borderColor = element.bubbleBorderColorSelected;
+          backgroundColor = bubbleBackgroundColorSelected;
+          borderColor = bubbleBorderColorSelected;
         }
 
         const bubbleStyle: ViewStyle = {
@@ -131,7 +159,7 @@ export function BubblePickerRenderer({ element, onSelectionChange }: BubblePicke
 
         const labelStyle: TextStyle = {
           fontSize: labelFontSize,
-          color: element.labelColor,
+          color: labelColor,
           textAlign: 'center',
         };
 
@@ -154,7 +182,7 @@ export function BubblePickerRenderer({ element, onSelectionChange }: BubblePicke
                   width: 20,
                   height: 20,
                   borderRadius: 10,
-                  backgroundColor: element.bubbleBorderColorSelected,
+                  backgroundColor: bubbleBorderColorSelected,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}

@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { CardSelectElement } from '../types/elements';
 
 interface CardSelectRendererProps {
@@ -71,6 +72,29 @@ export function CardSelectRenderer({ element, onSelectionChange }: CardSelectRen
     flexWrap: 'wrap',
   };
 
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+
+  // Resolve collection colors
+  const cardBackgroundColor = resolveBackgroundColor(
+    element as any,
+    element.cardBackgroundColor
+  );
+  const cardBackgroundColorSelected = resolveBackgroundColor(
+    element as any,
+    element.cardBackgroundColorSelected ?? '#e0e7ff'
+  );
+  const cardBorderColor = resolveColor(
+    element as any,
+    'cardBorderColor',
+    element.cardBorderColor
+  );
+  const cardBorderColorSelected = resolveColor(
+    element as any,
+    'cardBorderColorSelected',
+    element.cardBorderColorSelected
+  );
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+
   return (
     <View style={containerStyle}>
       {element.items.map((item, index) => {
@@ -83,12 +107,12 @@ export function CardSelectRenderer({ element, onSelectionChange }: CardSelectRen
           aspectRatio: 1,
           borderRadius: cardBorderRadius,
           backgroundColor: isSelected
-            ? element.cardBackgroundColorSelected
-            : element.cardBackgroundColor,
+            ? cardBackgroundColorSelected
+            : cardBackgroundColor,
           borderWidth: 1,
           borderColor: isSelected
-            ? element.cardBorderColorSelected
-            : element.cardBorderColor,
+            ? cardBorderColorSelected
+            : cardBorderColor,
           marginLeft: col > 0 ? gap : 0,
           marginTop: row > 0 ? gap : 0,
           alignItems: 'center',
@@ -103,7 +127,7 @@ export function CardSelectRenderer({ element, onSelectionChange }: CardSelectRen
 
         const labelStyle: TextStyle = {
           fontSize: labelFontSize,
-          color: element.labelColor,
+          color: labelColor,
           textAlign: 'center',
         };
 

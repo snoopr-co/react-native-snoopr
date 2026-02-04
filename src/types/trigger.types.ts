@@ -1,5 +1,5 @@
 /**
- * Trigger types for automatic carousel display
+ * Trigger types for automatic story display
  */
 export type TriggerType =
   | 'first_open' // First app launch
@@ -10,10 +10,10 @@ export type TriggerType =
   | 'manual'; // Explicit Snoopr.showScreen()
 
 /**
- * Frequency control for carousel displays
+ * Frequency control for story displays
  */
 export interface FrequencyConfig {
-  /** Maximum number of times to show this carousel */
+  /** Maximum number of times to show this story */
   maxImpressions?: number;
   /** Cooldown period in hours between shows */
   cooldownPeriod?: number;
@@ -24,9 +24,9 @@ export interface FrequencyConfig {
 }
 
 /**
- * Trigger configuration for when to show a carousel
+ * Trigger configuration for when to show a story
  */
-export interface CarouselTrigger {
+export interface StoryTrigger {
   /** Type of trigger */
   type: TriggerType;
 

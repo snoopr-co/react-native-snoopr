@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FrequencyConfig } from '../types/trigger.types';
-import type { Carousel } from '../types';
+import type { Story } from '../types';
 
 const IMPRESSIONS_KEY = '@snoopr:impressions';
 const DISMISSALS_KEY = '@snoopr:dismissals';
@@ -46,19 +46,19 @@ export class TriggerManager {
   }
 
   /**
-   * Evaluate if a carousel should be shown based on trigger rules
+   * Evaluate if a story should be shown based on trigger rules
    */
-  async shouldShow(carousel: Carousel): Promise<boolean> {
-    if (!carousel.trigger) {
+  async shouldShow(story: Story): Promise<boolean> {
+    if (!story.trigger) {
       // No trigger = manual only
       return false;
     }
 
-    const { trigger } = carousel;
+    const { trigger } = story;
 
     // Check frequency rules first
     const passesFrequency = await this.checkFrequency(
-      carousel.id,
+      story.id,
       trigger.frequency
     );
     if (!passesFrequency) {
@@ -80,7 +80,7 @@ export class TriggerManager {
         );
 
       case 'time_based':
-        return await this.checkTimeDelay(carousel.id, trigger.delay || 0);
+        return await this.checkTimeDelay(story.id, trigger.delay || 0);
 
       // screen_view and event triggers are handled externally
       case 'screen_view':
@@ -96,24 +96,24 @@ export class TriggerManager {
    * Check frequency rules
    */
   private async checkFrequency(
-    carouselId: string,
+    storyId: string,
     frequency: FrequencyConfig
   ): Promise<boolean> {
     // Check session limit
-    if (frequency.showOncePerSession && this.sessionShown.has(carouselId)) {
+    if (frequency.showOncePerSession && this.sessionShown.has(storyId)) {
       return false;
     }
 
     // Check dismissal
     if (frequency.respectDismissal) {
-      const isDismissed = await this.wasDismissed(carouselId);
+      const isDismissed = await this.wasDismissed(storyId);
       if (isDismissed) {
         return false;
       }
     }
 
     // Get impression data
-    const impressionData = await this.getImpressionData(carouselId);
+    const impressionData = await this.getImpressionData(storyId);
 
     // Check max impressions
     if (
@@ -136,26 +136,26 @@ export class TriggerManager {
   }
 
   /**
-   * Track that a carousel was shown
+   * Track that a story was shown
    */
-  async trackShown(carouselId: string): Promise<void> {
+  async trackShown(storyId: string): Promise<void> {
     // Add to session shown
-    this.sessionShown.add(carouselId);
+    this.sessionShown.add(storyId);
 
     // Increment impression count
-    const data = await this.getImpressionData(carouselId);
+    const data = await this.getImpressionData(storyId);
     data.count++;
     data.lastShown = Date.now();
-    await this.saveImpressionData(carouselId, data);
+    await this.saveImpressionData(storyId, data);
   }
 
   /**
-   * Track that a carousel was dismissed
+   * Track that a story was dismissed
    */
-  async trackDismissed(carouselId: string): Promise<void> {
+  async trackDismissed(storyId: string): Promise<void> {
     try {
       const dismissals = await this.getDismissals();
-      dismissals.add(carouselId);
+      dismissals.add(storyId);
       await AsyncStorage.setItem(
         DISMISSALS_KEY,
         JSON.stringify(Array.from(dismissals))
@@ -166,11 +166,11 @@ export class TriggerManager {
   }
 
   /**
-   * Check if carousel was dismissed
+   * Check if story was dismissed
    */
-  private async wasDismissed(carouselId: string): Promise<boolean> {
+  private async wasDismissed(storyId: string): Promise<boolean> {
     const dismissals = await this.getDismissals();
-    return dismissals.has(carouselId);
+    return dismissals.has(storyId);
   }
 
   /**
@@ -188,13 +188,13 @@ export class TriggerManager {
   }
 
   /**
-   * Get impression data for a carousel
+   * Get impression data for a story
    */
   private async getImpressionData(
-    carouselId: string
+    storyId: string
   ): Promise<ImpressionData> {
     try {
-      const data = await AsyncStorage.getItem(`${IMPRESSIONS_KEY}:${carouselId}`);
+      const data = await AsyncStorage.getItem(`${IMPRESSIONS_KEY}:${storyId}`);
       if (!data) {
         return { count: 0 };
       }
@@ -209,12 +209,12 @@ export class TriggerManager {
    * Save impression data
    */
   private async saveImpressionData(
-    carouselId: string,
+    storyId: string,
     data: ImpressionData
   ): Promise<void> {
     try {
       await AsyncStorage.setItem(
-        `${IMPRESSIONS_KEY}:${carouselId}`,
+        `${IMPRESSIONS_KEY}:${storyId}`,
         JSON.stringify(data)
       );
     } catch (error) {
@@ -258,7 +258,7 @@ export class TriggerManager {
    * Check time-based delay
    */
   private async checkTimeDelay(
-    _carouselId: string,
+    _storyId: string,
     delay: number
   ): Promise<boolean> {
     try {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { TaskProgressElement } from '../types/elements';
 
 interface TaskProgressRendererProps {
@@ -37,6 +38,13 @@ export function TaskProgressRenderer({ element }: TaskProgressRendererProps) {
     justifyContent: 'center',
   };
 
+  const { resolveColor } = usePropertyResolver();
+
+  // Resolve colors
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+  const trackColor = resolveColor(element as any, 'trackColor', element.trackColor);
+  const progressColor = resolveColor(element as any, 'progressColor', element.progressColor);
+
   const headerStyle: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
@@ -46,20 +54,20 @@ export function TaskProgressRenderer({ element }: TaskProgressRendererProps) {
 
   const labelStyle: TextStyle = {
     fontSize: labelFontSize,
-    color: element.labelColor,
+    color: labelColor,
     fontWeight: '500',
   };
 
   const percentageStyle: TextStyle = {
     fontSize: labelFontSize,
-    color: element.labelColor,
+    color: labelColor,
     fontWeight: '600',
   };
 
   const trackStyle: ViewStyle = {
     width: '100%',
     height: barHeight,
-    backgroundColor: element.trackColor,
+    backgroundColor: trackColor,
     borderRadius: barHeight / 2,
     overflow: 'hidden',
   };
@@ -67,7 +75,7 @@ export function TaskProgressRenderer({ element }: TaskProgressRendererProps) {
   const progressStyle: ViewStyle = {
     width: `${progress}%`,
     height: '100%',
-    backgroundColor: element.progressColor,
+    backgroundColor: progressColor,
     borderRadius: barHeight / 2,
   };
 

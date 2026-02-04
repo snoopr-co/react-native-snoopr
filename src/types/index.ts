@@ -59,12 +59,20 @@ export {
   isSelectionElement,
 } from './elements';
 
-export type { Screen, Carousel, ShowScreenOptions, CarouselResponses } from './carousel';
+export type {
+  Screen,
+  Story,
+  ShowScreenOptions,
+  StoryResponses,
+  UserProperties,
+  ShowStoryOptions,
+  StoryResponse,
+} from './story';
 
 export type {
   TriggerType,
   FrequencyConfig,
-  CarouselTrigger,
+  StoryTrigger,
 } from './trigger.types';
 
 export type {

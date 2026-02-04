@@ -1,9 +1,9 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { CarouselScreen } from '../CarouselScreen';
-import type { Screen } from '../../types/carousel';
+import { StoryScreen } from '../StoryScreen';
+import type { Screen } from '../../types/story';
 
-describe('CarouselScreen', () => {
+describe('StoryScreen', () => {
   const mockOnButtonAction = jest.fn();
 
   beforeEach(() => {
@@ -57,7 +57,7 @@ describe('CarouselScreen', () => {
 
   it('should render all elements', () => {
     const { getByText } = render(
-      <CarouselScreen screen={mockScreen} onButtonAction={mockOnButtonAction} />
+      <StoryScreen screen={mockScreen} onButtonAction={mockOnButtonAction} />
     );
 
     expect(getByText('Welcome!')).toBeTruthy();
@@ -66,10 +66,10 @@ describe('CarouselScreen', () => {
 
   it('should set background color from canvas', () => {
     const { getByTestId } = render(
-      <CarouselScreen screen={mockScreen} onButtonAction={mockOnButtonAction} />
+      <StoryScreen screen={mockScreen} onButtonAction={mockOnButtonAction} />
     );
 
-    const container = getByTestId('carousel-screen-screen-1');
+    const container = getByTestId('story-screen-screen-1');
     expect(container.props.style).toContainEqual(
       expect.objectContaining({ backgroundColor: '#FFFFFF' })
     );
@@ -83,13 +83,13 @@ describe('CarouselScreen', () => {
     };
 
     const { getByTestId } = render(
-      <CarouselScreen
+      <StoryScreen
         screen={screenWithDarkBg}
         onButtonAction={mockOnButtonAction}
       />
     );
 
-    const container = getByTestId('carousel-screen-screen-2');
+    const container = getByTestId('story-screen-screen-2');
     expect(container.props.style).toContainEqual(
       expect.objectContaining({ backgroundColor: '#1F2937' })
     );
@@ -97,7 +97,7 @@ describe('CarouselScreen', () => {
 
   it('should call onButtonAction when button is pressed', () => {
     const { getByTestId } = render(
-      <CarouselScreen screen={mockScreen} onButtonAction={mockOnButtonAction} />
+      <StoryScreen screen={mockScreen} onButtonAction={mockOnButtonAction} />
     );
 
     const button = getByTestId('button-renderer-button-1');
@@ -117,13 +117,13 @@ describe('CarouselScreen', () => {
     };
 
     const { getByTestId } = render(
-      <CarouselScreen
+      <StoryScreen
         screen={emptyScreen}
         onButtonAction={mockOnButtonAction}
       />
     );
 
-    const container = getByTestId('carousel-screen-empty-screen');
+    const container = getByTestId('story-screen-empty-screen');
     expect(container).toBeTruthy();
   });
 
@@ -188,7 +188,7 @@ describe('CarouselScreen', () => {
     };
 
     const { getByText, getByTestId } = render(
-      <CarouselScreen
+      <StoryScreen
         screen={screenWithMultipleElements}
         onButtonAction={mockOnButtonAction}
       />
@@ -246,7 +246,7 @@ describe('CarouselScreen', () => {
     };
 
     const { getByText, queryByText } = render(
-      <CarouselScreen
+      <StoryScreen
         screen={screenWithHiddenElement}
         onButtonAction={mockOnButtonAction}
       />

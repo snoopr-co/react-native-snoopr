@@ -1,14 +1,23 @@
-import type { ShowScreenOptions } from '../types';
+import type { ShowScreenOptions, ShowStoryOptions, StoryResponse, UserProperties } from '../types';
 import { triggerManager } from '../triggers/TriggerManager';
 import { targetingEngine } from '../targeting/TargetingEngine';
 import { API_BASE_URL } from '../config/default-config';
+import { logger } from '../utils/logger';
 
 // This will be set by the SnooprProvider
 let contextRef: {
-  showScreen: (carouselId: string, options?: ShowScreenOptions) => Promise<void>;
+  // Existing methods
+  showScreen: (storyId: string, options?: ShowScreenOptions) => Promise<void>;
   dismissScreen: () => void;
-  hasSeenScreen: (carouselId: string) => Promise<boolean>;
-  markScreenAsSeen: (carouselId: string) => Promise<void>;
+  hasSeenScreen: (storyId: string) => Promise<boolean>;
+  markScreenAsSeen: (storyId: string) => Promise<void>;
+  // New Phase 1 methods
+  showStory: (options?: ShowStoryOptions) => Promise<StoryResponse>;
+  hasCompleted: (contentId: string) => Promise<boolean>;
+  resetCompleted: (contentId?: string) => Promise<void>;
+  identify: (userId: string, properties?: UserProperties) => void;
+  setUserProperties: (properties: UserProperties) => void;
+  resetUser: () => Promise<void>;
 } | null = null;
 
 // Config reference for API credentials (set by SnooprProvider)
@@ -27,18 +36,23 @@ export function _setSnooprConfig(config: typeof configRef): void {
  * Called by SnooprProvider
  */
 export function _setSnooprContext(context: typeof contextRef): void {
-  console.log('[Snoopr API] ========================================');
-  console.log('[Snoopr API] 🔗 _setSnooprContext() called');
-  console.log('[Snoopr API] Context:', {
+  logger.separator();
+  logger.log('🔗 _setSnooprContext() called');
+  logger.log('Context:', {
     hasContext: !!context,
+    // Existing methods
     hasShowScreen: !!(context?.showScreen),
     hasDismissScreen: !!(context?.dismissScreen),
     hasHasSeenScreen: !!(context?.hasSeenScreen),
     hasMarkScreenAsSeen: !!(context?.markScreenAsSeen),
+    // New Phase 1 methods
+    hasShowStory: !!(context?.showStory),
+    hasHasCompleted: !!(context?.hasCompleted),
+    hasIdentify: !!(context?.identify),
   });
   contextRef = context;
-  console.log('[Snoopr API] ✅ Context set successfully');
-  console.log('[Snoopr API] ========================================');
+  logger.log('✅ Context set successfully');
+  logger.separator();
 }
 
 /**
@@ -49,7 +63,7 @@ export function _setSnooprContext(context: typeof contextRef): void {
  * import { Snoopr } from 'react-native-snoopr';
  *
  * // Show a screen
- * Snoopr.showScreen('welcome-carousel', {
+ * Snoopr.showScreen('welcome-story', {
  *   onComplete: () => console.log('Completed!'),
  *   onDismiss: () => console.log('Dismissed'),
  * });
@@ -58,59 +72,59 @@ export function _setSnooprContext(context: typeof contextRef): void {
  * Snoopr.dismissScreen();
  *
  * // Check if seen
- * const seen = await Snoopr.hasSeenScreen('welcome-carousel');
+ * const seen = await Snoopr.hasSeenScreen('welcome-story');
  * ```
  */
 export const Snoopr = {
   /**
-   * Show a carousel screen by ID
+   * Show a story screen by ID
    *
-   * @param carouselId - The ID of the carousel to show
+   * @param storyId - The ID of the story to show
    * @param options - Optional callbacks and configuration
-   * @returns Promise that resolves when the carousel is shown
+   * @returns Promise that resolves when the story is shown
    */
-  showScreen: async (carouselId: string, options?: ShowScreenOptions): Promise<void> => {
-    console.log('[Snoopr API] ========================================');
-    console.log('[Snoopr API] 📱 Snoopr.showScreen() called');
-    console.log('[Snoopr API] Parameters:', { carouselId, options });
-    console.log('[Snoopr API] Context status:', {
+  showScreen: async (storyId: string, options?: ShowScreenOptions): Promise<void> => {
+    logger.separator();
+    logger.log('📱 Snoopr.showScreen() called');
+    logger.log('Parameters:', { storyId, options });
+    logger.log('Context status:', {
       hasContext: !!contextRef,
       hasShowScreenMethod: !!(contextRef?.showScreen),
     });
 
     if (!contextRef) {
-      console.error('[Snoopr API] ❌ CRITICAL ERROR: SnooprProvider context not found!');
-      console.error('[Snoopr API] This means:');
-      console.error('[Snoopr API] 1. Your app is NOT wrapped with <SnooprProvider>');
-      console.error('[Snoopr API] 2. OR SnooprProvider failed to mount');
-      console.error('[Snoopr API] 3. OR _setSnooprContext() was never called');
-      console.error('[Snoopr API] ');
-      console.error('[Snoopr API] Expected setup:');
-      console.error('[Snoopr API] <SnooprProvider appId="..." storyVersion="v1">');
-      console.error('[Snoopr API]   <YourApp />');
-      console.error('[Snoopr API] </SnooprProvider>');
-      console.error('[Snoopr API] ========================================');
+      logger.error('❌ CRITICAL ERROR: SnooprProvider context not found!');
+      logger.error('This means:');
+      logger.error('1. Your app is NOT wrapped with <SnooprProvider>');
+      logger.error('2. OR SnooprProvider failed to mount');
+      logger.error('3. OR _setSnooprContext() was never called');
+      logger.error('');
+      logger.error('Expected setup:');
+      logger.error('<SnooprProvider appId="..." storyVersion="v1">');
+      logger.error('  <YourApp />');
+      logger.error('</SnooprProvider>');
+      logger.separator();
       throw new Error('SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>');
     }
 
-    console.log('[Snoopr API] ✅ Context found, delegating to SnooprProvider.showScreen()');
-    console.log('[Snoopr API] ========================================');
+    logger.log('✅ Context found, delegating to SnooprProvider.showScreen()');
+    logger.separator();
 
     try {
-      await contextRef.showScreen(carouselId, options);
+      await contextRef.showScreen(storyId, options);
     } catch (error) {
-      console.error('[Snoopr API] ❌ Error in showScreen:', error);
+      logger.error('❌ Error in showScreen:', error);
       throw error;
     }
   },
 
   /**
-   * Dismiss the currently showing carousel
+   * Dismiss the currently showing story
    */
   dismissScreen: (): void => {
     if (!contextRef) {
-      console.error(
-        '[Snoopr] SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>'
+      logger.error(
+        ' SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>'
       );
       return;
     }
@@ -118,34 +132,34 @@ export const Snoopr = {
   },
 
   /**
-   * Check if a carousel has been seen by the user
+   * Check if a story has been seen by the user
    *
-   * @param carouselId - The ID of the carousel to check
+   * @param storyId - The ID of the story to check
    * @returns Promise that resolves to true if seen, false otherwise
    */
-  hasSeenScreen: async (carouselId: string): Promise<boolean> => {
+  hasSeenScreen: async (storyId: string): Promise<boolean> => {
     if (!contextRef) {
-      console.error(
-        '[Snoopr] SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>'
+      logger.error(
+        ' SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>'
       );
       return false;
     }
-    return contextRef.hasSeenScreen(carouselId);
+    return contextRef.hasSeenScreen(storyId);
   },
 
   /**
-   * Mark a carousel as seen
+   * Mark a story as seen
    *
-   * @param carouselId - The ID of the carousel to mark as seen
+   * @param storyId - The ID of the story to mark as seen
    */
-  markScreenAsSeen: async (carouselId: string): Promise<void> => {
+  markScreenAsSeen: async (storyId: string): Promise<void> => {
     if (!contextRef) {
-      console.error(
-        '[Snoopr] SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>'
+      logger.error(
+        ' SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>'
       );
       return;
     }
-    return contextRef.markScreenAsSeen(carouselId);
+    return contextRef.markScreenAsSeen(storyId);
   },
 
   /**
@@ -168,15 +182,20 @@ export const Snoopr = {
    */
   trackScreenView: async (_screenName: string): Promise<void> => {
     await targetingEngine.incrementScreenViews();
-    // Could also trigger carousels with screen_view trigger here
+    // Could also trigger storys with screen_view trigger here
   },
 
   /**
-   * Set user properties for targeting
+   * Set user properties for targeting and analytics
    *
    * @param properties - User properties
    */
-  setUserProperties: (properties: Record<string, unknown>): void => {
+  setUserProperties: (properties: UserProperties): void => {
+    // Use context-based implementation (Phase 1)
+    if (contextRef) {
+      contextRef.setUserProperties(properties);
+    }
+    // Also update targeting engine for backward compatibility
     targetingEngine.setUserProperties(properties);
   },
 
@@ -184,9 +203,18 @@ export const Snoopr = {
    * Identify user for targeting and analytics
    *
    * @param userId - Unique user identifier
+   * @param properties - Optional user properties to set
    */
-  identify: (userId: string): void => {
+  identify: (userId: string, properties?: UserProperties): void => {
+    // Use context-based implementation (Phase 1)
+    if (contextRef) {
+      contextRef.identify(userId, properties);
+    }
+    // Also update targeting engine for backward compatibility
     targetingEngine.identify(userId);
+    if (properties) {
+      targetingEngine.setUserProperties(properties);
+    }
   },
 
   /**
@@ -196,6 +224,80 @@ export const Snoopr = {
    */
   setUserSegments: (segments: string[]): void => {
     targetingEngine.setUserSegments(segments);
+  },
+
+  // ============================================================================
+  // Phase 1: New Methods
+  // ============================================================================
+
+  /**
+   * Show the live story for the current app and version.
+   * By default, story only shows once (cached). Use showOnlyOnce: false to show every time.
+   *
+   * @param options - Optional configuration and callbacks
+   * @returns Promise with story response data
+   *
+   * @example
+   * ```tsx
+   * // Basic usage - show once
+   * const response = await Snoopr.showStory();
+   *
+   * // With callbacks
+   * await Snoopr.showStory({
+   *   onFinish: (response) => savePreferences(response.selections),
+   *   onDismiss: () => console.log('Dismissed'),
+   * });
+   *
+   * // Force show (for testing)
+   * await Snoopr.showStory({ showOnlyOnce: false });
+   * ```
+   */
+  showStory: async (options?: ShowStoryOptions): Promise<StoryResponse> => {
+    if (!contextRef) {
+      logger.error('SnooprProvider not found. Make sure your app is wrapped with <SnooprProvider>');
+      return { completed: false, contentId: '', selections: {}, toggles: {} };
+    }
+    return contextRef.showStory(options);
+  },
+
+  /**
+   * Check if content has been completed by the user.
+   *
+   * @param contentId - The content ID to check
+   * @returns Promise that resolves to true if completed
+   */
+  hasCompleted: async (contentId: string): Promise<boolean> => {
+    if (!contextRef) {
+      logger.error('SnooprProvider not found.');
+      return false;
+    }
+    return contextRef.hasCompleted(contentId);
+  },
+
+  /**
+   * Reset completion state for content.
+   * Useful for testing or allowing users to see content again.
+   *
+   * @param contentId - Optional content ID. If omitted, resets all completions.
+   */
+  resetCompleted: async (contentId?: string): Promise<void> => {
+    if (!contextRef) {
+      logger.error('SnooprProvider not found.');
+      return;
+    }
+    return contextRef.resetCompleted(contentId);
+  },
+
+  /**
+   * Reset all Snoopr user state (for logout).
+   * Clears user ID, properties, and completion history.
+   */
+  reset: async (): Promise<void> => {
+    if (!contextRef) {
+      logger.error('SnooprProvider not found.');
+      return;
+    }
+    return contextRef.resetUser();
   },
 
   /**
@@ -211,7 +313,7 @@ export const Snoopr = {
     error?: string;
   }> => {
     if (!configRef) {
-      console.error('[Snoopr] SnooprProvider not initialized');
+      logger.error('SnooprProvider not initialized');
       return { success: false, error: 'SnooprProvider not initialized' };
     }
 
@@ -227,15 +329,15 @@ export const Snoopr = {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('[Snoopr] Integration test failed:', response.status, errorText);
+        logger.error('Integration test failed:', response.status, errorText);
         return { success: false, error: `HTTP ${response.status}` };
       }
 
       const result = await response.json();
-      console.log('[Snoopr] Integration test successful:', result);
+      logger.log('Integration test successful:', result);
       return result;
     } catch (error) {
-      console.error('[Snoopr] Integration test error:', error);
+      logger.error('Integration test error:', error);
       return { success: false, error: String(error) };
     }
   },

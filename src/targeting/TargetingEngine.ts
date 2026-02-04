@@ -1,13 +1,13 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Carousel } from '../types';
+import type { Story } from '../types';
 
 const SESSION_COUNT_KEY = '@snoopr:session_count';
 const SCREEN_VIEWS_KEY = '@snoopr:screen_views';
-const COMPLETED_CAROUSELS_KEY = '@snoopr:completed_carousels';
+const COMPLETED_CAROUSELS_KEY = '@snoopr:completed_storys';
 
 /**
- * TargetingEngine - Evaluates targeting rules to determine if user should see carousel
+ * TargetingEngine - Evaluates targeting rules to determine if user should see story
  */
 export class TargetingEngine {
   private userProperties: Record<string, unknown> = {};
@@ -45,13 +45,13 @@ export class TargetingEngine {
   /**
    * Evaluate if user matches targeting rules
    */
-  async matchesTargeting(carousel: Carousel): Promise<boolean> {
-    if (!carousel.targeting) {
+  async matchesTargeting(story: Story): Promise<boolean> {
+    if (!story.targeting) {
       // No targeting rules = show to everyone
       return true;
     }
 
-    const { targeting } = carousel;
+    const { targeting } = story;
 
     // Check segments
     if (targeting.segments && targeting.segments.length > 0) {
@@ -180,8 +180,8 @@ export class TargetingEngine {
   private async matchesBehavior(behavior: {
     minSessionCount?: number;
     minScreenViews?: number;
-    hasCompletedCarousel?: string;
-    hasNotCompletedCarousel?: string;
+    hasCompletedStory?: string;
+    hasNotCompletedStory?: string;
   }): Promise<boolean> {
     // Check session count
     if (behavior.minSessionCount !== undefined) {
@@ -199,20 +199,20 @@ export class TargetingEngine {
       }
     }
 
-    // Check completed carousel
-    if (behavior.hasCompletedCarousel) {
-      const hasCompleted = await this.hasCompletedCarousel(
-        behavior.hasCompletedCarousel
+    // Check completed story
+    if (behavior.hasCompletedStory) {
+      const hasCompleted = await this.hasCompletedStory(
+        behavior.hasCompletedStory
       );
       if (!hasCompleted) {
         return false;
       }
     }
 
-    // Check NOT completed carousel
-    if (behavior.hasNotCompletedCarousel) {
-      const hasCompleted = await this.hasCompletedCarousel(
-        behavior.hasNotCompletedCarousel
+    // Check NOT completed story
+    if (behavior.hasNotCompletedStory) {
+      const hasCompleted = await this.hasCompletedStory(
+        behavior.hasNotCompletedStory
       );
       if (hasCompleted) {
         return false;
@@ -301,36 +301,36 @@ export class TargetingEngine {
   }
 
   /**
-   * Check if carousel was completed
+   * Check if story was completed
    */
-  private async hasCompletedCarousel(carouselId: string): Promise<boolean> {
+  private async hasCompletedStory(storyId: string): Promise<boolean> {
     try {
       const completed = await AsyncStorage.getItem(COMPLETED_CAROUSELS_KEY);
       if (!completed) return false;
       const completedArray = JSON.parse(completed) as string[];
-      return completedArray.includes(carouselId);
+      return completedArray.includes(storyId);
     } catch (error) {
-      console.error('[Snoopr] Error checking completed carousel:', error);
+      console.error('[Snoopr] Error checking completed story:', error);
       return false;
     }
   }
 
   /**
-   * Mark carousel as completed
+   * Mark story as completed
    */
-  async markCarouselCompleted(carouselId: string): Promise<void> {
+  async markStoryCompleted(storyId: string): Promise<void> {
     try {
       const completed = await AsyncStorage.getItem(COMPLETED_CAROUSELS_KEY);
       const completedArray = completed ? (JSON.parse(completed) as string[]) : [];
-      if (!completedArray.includes(carouselId)) {
-        completedArray.push(carouselId);
+      if (!completedArray.includes(storyId)) {
+        completedArray.push(storyId);
         await AsyncStorage.setItem(
           COMPLETED_CAROUSELS_KEY,
           JSON.stringify(completedArray)
         );
       }
     } catch (error) {
-      console.error('[Snoopr] Error marking carousel completed:', error);
+      console.error('[Snoopr] Error marking story completed:', error);
     }
   }
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, ViewStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { ShapeElement } from '../types/elements';
 
 interface ShapeRendererProps {
@@ -40,6 +41,9 @@ export function ShapeRenderer({ element }: ShapeRendererProps) {
     borderRadius = scaled.borderRadius ?? 0;
   }
 
+  const { resolveColor } = usePropertyResolver();
+  const strokeColor = resolveColor(element, 'strokeColor', element.strokeColor);
+
   const style: ViewStyle = {
     position: 'absolute',
     left: scaled.x,
@@ -49,7 +53,7 @@ export function ShapeRenderer({ element }: ShapeRendererProps) {
     opacity: element.opacity,
     backgroundColor: element.fill,
     borderWidth: scaled.strokeWidth,
-    borderColor: element.strokeColor,
+    borderColor: strokeColor,
     borderRadius,
   };
 

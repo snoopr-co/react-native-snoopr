@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { BadgeElement } from '../types/elements';
 
 interface BadgeRendererProps {
@@ -28,6 +29,10 @@ export function BadgeRenderer({ element }: BadgeRendererProps) {
   const paddingY = element.paddingY * scaleFactor;
   const borderRadius = element.borderRadius * scaleFactor;
 
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+  const backgroundColor = resolveBackgroundColor(element, element.backgroundColor);
+  const textColor = resolveColor(element, 'textColor', element.textColor);
+
   const containerStyle: ViewStyle = {
     position: 'absolute',
     left: scaled.x,
@@ -35,7 +40,7 @@ export function BadgeRenderer({ element }: BadgeRendererProps) {
     minWidth: scaled.width,
     height: scaled.height,
     opacity: element.opacity,
-    backgroundColor: element.backgroundColor,
+    backgroundColor: backgroundColor,
     borderRadius,
     paddingHorizontal: paddingX,
     paddingVertical: paddingY,
@@ -47,7 +52,7 @@ export function BadgeRenderer({ element }: BadgeRendererProps) {
   const textStyle: TextStyle = {
     fontSize,
     fontWeight: String(element.fontWeight) as TextStyle['fontWeight'],
-    color: element.textColor,
+    color: textColor,
   };
 
   return (

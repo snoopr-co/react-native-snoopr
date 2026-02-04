@@ -1,11 +1,20 @@
 import { createContext, useContext } from 'react';
-import type { ShowScreenOptions } from '../types';
+import type { ShowScreenOptions, ShowStoryOptions, StoryResponse, UserProperties } from '../types';
 
 export interface SnooprContextValue {
-  showScreen: (carouselId: string, options?: ShowScreenOptions) => void;
+  // Existing methods
+  showScreen: (storyId: string, options?: ShowScreenOptions) => void;
   dismissScreen: () => void;
-  hasSeenScreen: (carouselId: string) => Promise<boolean>;
-  markScreenAsSeen: (carouselId: string) => Promise<void>;
+  hasSeenScreen: (storyId: string) => Promise<boolean>;
+  markScreenAsSeen: (storyId: string) => Promise<void>;
+
+  // New Phase 1 methods
+  showStory: (options?: ShowStoryOptions) => Promise<StoryResponse>;
+  hasCompleted: (contentId: string) => Promise<boolean>;
+  resetCompleted: (contentId?: string) => Promise<void>;
+  identify: (userId: string, properties?: UserProperties) => void;
+  setUserProperties: (properties: UserProperties) => void;
+  resetUser: () => Promise<void>;
 }
 
 export const SnooprContext = createContext<SnooprContextValue | null>(null);

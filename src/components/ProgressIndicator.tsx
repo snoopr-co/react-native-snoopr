@@ -7,14 +7,14 @@ interface ProgressIndicatorProps {
 }
 
 /**
- * ProgressIndicator - Shows carousel progress with dots
+ * ProgressIndicator - Shows story progress with dots
  *
  * Displays a row of dots at the bottom of the screen:
  * - Active dot (current screen) is black
  * - Inactive dots are light gray
  * - Positioned absolutely at bottom center
  *
- * @param total - Total number of screens in carousel
+ * @param total - Total number of screens in story
  * @param current - Current screen index (0-based)
  */
 export function ProgressIndicator({ total, current }: ProgressIndicatorProps) {

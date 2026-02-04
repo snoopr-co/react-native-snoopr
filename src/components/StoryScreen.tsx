@@ -1,10 +1,10 @@
 import React from 'react';
 import { ScalingContainer } from './ScalingContainer';
 import { ElementRenderer } from '../renderers/ElementRenderer';
-import type { Screen } from '../types/carousel';
+import type { Screen } from '../types/story';
 import type { ButtonAction } from '../types/elements';
 
-interface CarouselScreenProps {
+interface StoryScreenProps {
   screen: Screen;
   onButtonAction: (action: ButtonAction) => void;
   /**
@@ -30,7 +30,7 @@ interface CarouselScreenProps {
 }
 
 /**
- * CarouselScreen - Renders a single carousel screen with all its elements
+ * StoryScreen - Renders a single story screen with all its elements
  *
  * Responsibilities:
  * - Wraps content in ScalingContainer for responsive scaling
@@ -45,17 +45,17 @@ interface CarouselScreenProps {
  * @param onSelectionChange - Callback for selection element changes
  * @param onToggleChange - Callback for toggle element changes
  */
-export function CarouselScreen({
+export function StoryScreen({
   screen,
   onButtonAction,
   onSelectionChange,
   onToggleChange,
   currentStep,
   totalSteps,
-}: CarouselScreenProps) {
+}: StoryScreenProps) {
   return (
     <ScalingContainer
-      backgroundColor={screen.canvas?.backgroundColor || '#000000'}
+      screen={screen}
     >
       {screen.elements.map((element) => (
         <ElementRenderer

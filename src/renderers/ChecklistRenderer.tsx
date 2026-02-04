@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle, ScrollView } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { ChecklistElement } from '../types/elements';
 
 interface ChecklistRendererProps {
@@ -37,14 +38,22 @@ export function ChecklistRenderer({ element }: ChecklistRendererProps) {
     opacity: element.opacity,
   };
 
+  const { resolveColor } = usePropertyResolver();
+
+  // Resolve colors
+  const completedColor = resolveColor(element as any, 'completedColor', element.completedColor);
+  const failedColor = resolveColor(element as any, 'failedColor', element.failedColor);
+  const pendingColor = resolveColor(element as any, 'pendingColor', element.pendingColor);
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+
   const getStatusColor = (status: 'completed' | 'failed' | 'pending') => {
     switch (status) {
       case 'completed':
-        return element.completedColor;
+        return completedColor;
       case 'failed':
-        return element.failedColor;
+        return failedColor;
       case 'pending':
-        return element.pendingColor;
+        return pendingColor;
     }
   };
 
@@ -94,7 +103,7 @@ export function ChecklistRenderer({ element }: ChecklistRendererProps) {
 
           const labelStyle: TextStyle = {
             fontSize: labelFontSize,
-            color: element.labelColor,
+            color: labelColor,
             flex: 1,
             textDecorationLine:
               element.showStrikethrough && item.status === 'completed'

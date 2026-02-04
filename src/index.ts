@@ -11,6 +11,26 @@
 export { SnooprProvider } from './provider/SnooprProvider';
 export type { SnooprProviderProps } from './provider/SnooprProvider';
 
+// Fonts
+export { loadSnooprFonts } from './utils/fontLoader';
+export type { FontLoadResult } from './utils/fontLoader';
+export { SNOOPR_FONTS, getFontFamilyName } from './constants/fonts';
+export type { SnooprFontFamily, FontWeight } from './constants/fonts';
+export { useFonts } from './contexts/FontContext';
+export type { FontContextValue } from './contexts/FontContext';
+export { useFontResolver } from './hooks/useFontResolver';
+
+// Theme
+export { useTheme } from './contexts/ThemeContext';
+export { usePropertyResolver } from './hooks/usePropertyResolver';
+export type {
+  ThemeContextValue,
+  ThemeMode,
+  ActiveMode,
+  ColorSchemePreference,
+  ThemeOverrides,
+} from './types/theme';
+
 // API
 export { Snoopr } from './api/Snoopr';
 export { ApiService, apiService } from './services/ApiService';
@@ -78,18 +98,26 @@ export type {
   ChecklistElement,
 } from './types';
 
-// Types - Screen & Carousel
+// Types - Screen & Story
 export type {
   Screen,
-  Carousel,
+  Story,
   ShowScreenOptions,
+  StoryResponses,
+} from './types';
+
+// Types - Phase 1: Story & User
+export type {
+  UserProperties,
+  ShowStoryOptions,
+  StoryResponse,
 } from './types';
 
 // Types - Triggers & Targeting
 export type {
   TriggerType,
   FrequencyConfig,
-  CarouselTrigger,
+  StoryTrigger,
   DeviceTargeting,
   BehaviorTargeting,
   TargetingRules,

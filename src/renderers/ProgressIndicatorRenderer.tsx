@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { ProgressIndicatorElement } from '../types/elements';
 
 interface ProgressIndicatorRendererProps {
@@ -33,8 +34,9 @@ export function ProgressIndicatorRenderer({
   const totalSteps = overrideTotalSteps ?? element.totalSteps;
   const size = scaled.size ?? 8;
   const spacing = (element.spacing ?? 12) * (scaled.width / element.width);
-  const activeColor = element.activeColor ?? '#6366f1';
-  const inactiveColor = element.inactiveColor ?? '#27273a';
+  const { resolveColor } = usePropertyResolver();
+  const activeColor = resolveColor(element, 'activeColor', element.activeColor ?? '#6366f1');
+  const inactiveColor = resolveColor(element, 'inactiveColor', element.inactiveColor ?? '#27273a');
 
   const containerStyle: ViewStyle = {
     position: 'absolute',

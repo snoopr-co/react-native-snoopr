@@ -111,18 +111,6 @@ describe('ButtonRenderer', () => {
     expect(queryByTestId('button-renderer-button-1')).toBeNull();
   });
 
-  it('should handle previous action', () => {
-    const element = { ...mockElement, action: { type: 'previous' } as ButtonAction };
-    const { getByTestId } = render(
-      <ButtonRenderer element={element} onPress={mockOnPress} />
-    );
-    const button = getByTestId('button-renderer-button-1');
-
-    fireEvent.press(button);
-
-    expect(mockOnPress).toHaveBeenCalledWith({ type: 'previous' });
-  });
-
   it('should handle dismiss action', () => {
     const element = { ...mockElement, action: { type: 'dismiss' } as ButtonAction };
     const { getByTestId } = render(
@@ -133,42 +121,6 @@ describe('ButtonRenderer', () => {
     fireEvent.press(button);
 
     expect(mockOnPress).toHaveBeenCalledWith({ type: 'dismiss' });
-  });
-
-  it('should handle URL action', () => {
-    const element = {
-      ...mockElement,
-      action: { type: 'url', url: 'https://example.com' } as ButtonAction,
-    };
-    const { getByTestId } = render(
-      <ButtonRenderer element={element} onPress={mockOnPress} />
-    );
-    const button = getByTestId('button-renderer-button-1');
-
-    fireEvent.press(button);
-
-    expect(mockOnPress).toHaveBeenCalledWith({
-      type: 'url',
-      url: 'https://example.com',
-    });
-  });
-
-  it('should handle deeplink action', () => {
-    const element = {
-      ...mockElement,
-      action: { type: 'deeplink', uri: 'myapp://screen' } as ButtonAction,
-    };
-    const { getByTestId } = render(
-      <ButtonRenderer element={element} onPress={mockOnPress} />
-    );
-    const button = getByTestId('button-renderer-button-1');
-
-    fireEvent.press(button);
-
-    expect(mockOnPress).toHaveBeenCalledWith({
-      type: 'deeplink',
-      uri: 'myapp://screen',
-    });
   });
 
   it('should center content', () => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { StarRatingElement } from '../types/elements';
 
 interface StarRatingRendererProps {
@@ -37,6 +38,12 @@ export function StarRatingRenderer({ element }: StarRatingRendererProps) {
     alignItems: 'center',
   };
 
+  const { resolveColor } = usePropertyResolver();
+
+  // Resolve colors
+  const filledColor = resolveColor(element as any, 'filledColor', element.filledColor);
+  const emptyColor = resolveColor(element as any, 'emptyColor', element.emptyColor);
+
   const renderStar = (index: number) => {
     const fillPercentage = Math.min(1, Math.max(0, element.rating - index));
     const isFilled = fillPercentage >= 1;
@@ -59,7 +66,7 @@ export function StarRatingRenderer({ element }: StarRatingRendererProps) {
     if (isFilled) {
       return (
         <View key={index} style={starContainerStyle}>
-          <Text style={[starTextStyle, { color: element.filledColor }]}>★</Text>
+          <Text style={[starTextStyle, { color: filledColor }]}>★</Text>
         </View>
       );
     }
@@ -67,7 +74,7 @@ export function StarRatingRenderer({ element }: StarRatingRendererProps) {
     if (isEmpty) {
       return (
         <View key={index} style={starContainerStyle}>
-          <Text style={[starTextStyle, { color: element.emptyColor }]}>★</Text>
+          <Text style={[starTextStyle, { color: emptyColor }]}>★</Text>
         </View>
       );
     }
@@ -76,7 +83,7 @@ export function StarRatingRenderer({ element }: StarRatingRendererProps) {
     return (
       <View key={index} style={starContainerStyle}>
         {/* Empty star as background */}
-        <Text style={[starTextStyle, { color: element.emptyColor }]}>★</Text>
+        <Text style={[starTextStyle, { color: emptyColor }]}>★</Text>
         {/* Filled star clipped to fillPercentage */}
         <View
           style={{
@@ -87,7 +94,7 @@ export function StarRatingRenderer({ element }: StarRatingRendererProps) {
             justifyContent: 'center',
           }}
         >
-          <Text style={[starTextStyle, { color: element.filledColor }]}>★</Text>
+          <Text style={[starTextStyle, { color: filledColor }]}>★</Text>
         </View>
       </View>
     );

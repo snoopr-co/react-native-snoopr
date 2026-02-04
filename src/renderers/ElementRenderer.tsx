@@ -39,7 +39,7 @@ interface ElementRendererProps {
  * - Selection elements: select-list, card-select, bubble-picker, checkbox-list, image-select-grid
  * - Input elements: toggle, toggle-list
  * - Display elements: star-rating, badge, notification-card, task-progress
- * - Layout elements: carousel, timeline, checklist
+ * - Layout elements: story, timeline, checklist
  *
  * This component acts as a switch/router for rendering different element types.
  */

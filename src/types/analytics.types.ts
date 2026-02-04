@@ -1,16 +1,16 @@
 /**
- * Analytics types for tracking carousel events
+ * Analytics types for tracking story events
  */
 
 /**
  * Analytics event types
  */
 export type EventType =
-  // Carousel Events
-  | 'carousel_viewed' // Carousel shown to user
-  | 'carousel_dismissed' // User dismissed before completing
-  | 'carousel_completed' // User reached last screen
-  | 'carousel_skipped' // User clicked skip button
+  // Story Events
+  | 'story_viewed' // Story shown to user
+  | 'story_dismissed' // User dismissed before completing
+  | 'story_completed' // User reached last screen
+  | 'story_skipped' // User clicked skip button
   // Screen Events
   | 'screen_viewed' // Individual screen viewed
   | 'screen_time' // Time spent on screen
@@ -21,7 +21,7 @@ export type EventType =
   | 'swipe_gesture' // User swiped
   | 'link_clicked' // Link/CTA clicked
   // Error Events
-  | 'carousel_error' // Error loading/rendering carousel
+  | 'story_error' // Error loading/rendering story
   | 'api_error'; // API request failed
 
 /**
@@ -35,10 +35,9 @@ export interface AnalyticsEvent {
   // App Context
   appId: string; // App identifier from dashboard
 
-  // Carousel Context (if applicable)
-  carouselId?: string; // Carousel identifier
-  carouselName?: string; // Human-readable carousel name
-  carouselVersion?: number; // Carousel version number
+  // Story Context (if applicable)
+  storyId?: string; // Story identifier
+  storyName?: string; // Human-readable story name
   storyVersion?: string; // Story version (e.g., "v1", "v2")
 
   // Screen Context (if applicable)
@@ -87,9 +86,8 @@ export interface AnalyticsEvent {
  */
 export interface AnalyticsPayload {
   event: EventType;
-  carouselId?: string;
-  carouselName?: string;
-  carouselVersion?: number;
+  storyId?: string;
+  storyName?: string;
   storyVersion?: string;
   screenIndex?: number;
   screenId?: string;

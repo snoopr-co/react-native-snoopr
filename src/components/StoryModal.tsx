@@ -3,25 +3,29 @@ import {
   Modal,
   StyleSheet,
   SafeAreaView,
-  Linking,
 } from 'react-native';
-import { CarouselScreen } from './CarouselScreen';
-import { ProgressIndicator } from './ProgressIndicator';
-import type { Carousel, CarouselResponses } from '../types/carousel';
+import { StoryScreen } from './StoryScreen';
+// ProgressIndicator removed - users should add their own progress bar via canvas elements
+import type { Story, StoryResponses } from '../types/story';
 import type { ButtonAction } from '../types/elements';
 import type { AnalyticsService } from '../services/AnalyticsService';
+import { ThemeProvider } from '../contexts/ThemeContext';
+import { ColorSchemePreference, ActiveMode } from '../types/theme';
+import { logger } from '../utils/logger';
 
-interface CarouselModalProps {
-  carousel: Carousel;
+interface StoryModalProps {
+  story: Story;
   visible: boolean;
   onDismiss: () => void;
-  onComplete: (responses: CarouselResponses) => void;
+  onComplete: (responses: StoryResponses) => void;
   onScreenChange?: (index: number) => void;
   analytics?: AnalyticsService;
+  colorSchemePreference?: ColorSchemePreference;
+  onColorSchemeChange?: (mode: ActiveMode) => void;
 }
 
 /**
- * CarouselModal - Full-screen modal container for carousel screens
+ * StoryModal - Full-screen modal container for story screens
  *
  * Responsibilities:
  * - Manages current screen index state
@@ -31,29 +35,34 @@ interface CarouselModalProps {
  * - Resets state on dismiss
  * - Calls lifecycle callbacks
  *
- * @param carousel - Carousel configuration with screens
+ * @param story - Story configuration with screens
  * @param visible - Whether modal is visible
  * @param onDismiss - Callback when modal is dismissed
- * @param onComplete - Callback when carousel completes (last screen's next action)
+ * @param onComplete - Callback when story completes (last screen's next action)
  * @param onScreenChange - Optional callback when screen changes
  */
-export function CarouselModal({
-  carousel,
+export function StoryModal({
+  story,
   visible,
   onDismiss,
   onComplete,
   onScreenChange,
   analytics,
-}: CarouselModalProps) {
+  colorSchemePreference,
+  onColorSchemeChange,
+}: StoryModalProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // Response collection state - persists across screen changes
-  const responsesRef = useRef<CarouselResponses>({
+  const responsesRef = useRef<StoryResponses>({
     selections: {},
     toggles: {},
   });
 
-  // Reset responses when carousel changes or becomes visible
+  // Track timeouts for cleanup on unmount
+  const dismissTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Reset responses when story changes or becomes visible
   useEffect(() => {
     if (visible) {
       responsesRef.current = {
@@ -61,19 +70,27 @@ export function CarouselModal({
         toggles: {},
       };
     }
-  }, [visible, carousel.id]);
+  }, [visible, story.id]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (dismissTimeoutRef.current) {
+        clearTimeout(dismissTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Handle selection changes from data capture elements
   const handleSelectionChange = useCallback((elementName: string, values: string[]) => {
-    console.log('[Snoopr] Selection changed:', { elementName, values });
+    logger.log('Selection changed:', { elementName, values });
     responsesRef.current.selections[elementName] = values;
 
     // Track selection event
     analytics?.track({
       event: 'element_interaction',
-      carouselId: carousel.id,
-      carouselName: carousel.name,
-      carouselVersion: carousel.version,
+      storyId: story.id,
+      storyName: story.name,
       screenIndex: currentIndex,
       elementType: 'selection',
       properties: {
@@ -82,19 +99,18 @@ export function CarouselModal({
         values,
       },
     });
-  }, [analytics, carousel, currentIndex]);
+  }, [analytics, story, currentIndex]);
 
   // Handle toggle changes from input elements
   const handleToggleChange = useCallback((elementName: string, values: Record<string, boolean>) => {
-    console.log('[Snoopr] Toggle changed:', { elementName, values });
+    logger.log('Toggle changed:', { elementName, values });
     responsesRef.current.toggles[elementName] = values;
 
     // Track toggle event
     analytics?.track({
       event: 'element_interaction',
-      carouselId: carousel.id,
-      carouselName: carousel.name,
-      carouselVersion: carousel.version,
+      storyId: story.id,
+      storyName: story.name,
       screenIndex: currentIndex,
       elementType: 'toggle',
       properties: {
@@ -102,7 +118,7 @@ export function CarouselModal({
         values,
       },
     });
-  }, [analytics, carousel, currentIndex]);
+  }, [analytics, story, currentIndex]);
 
   // Call onScreenChange when index changes
   useEffect(() => {
@@ -112,39 +128,38 @@ export function CarouselModal({
   }, [currentIndex, visible, onScreenChange]);
 
   const handleNext = () => {
-    if (currentIndex < carousel.screens.length - 1) {
+    if (currentIndex < story.screens.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      // Last screen - complete the carousel with collected responses
+      // Last screen - complete the story with collected responses
       onComplete(responsesRef.current);
-    }
-  };
-
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
     }
   };
 
   const handleDismiss = () => {
     onDismiss();
     // Reset index for next time (after modal closes)
-    setTimeout(() => setCurrentIndex(0), 300);
+    // Clear any existing timeout before setting a new one
+    if (dismissTimeoutRef.current) {
+      clearTimeout(dismissTimeoutRef.current);
+    }
+    dismissTimeoutRef.current = setTimeout(() => {
+      dismissTimeoutRef.current = null;
+      setCurrentIndex(0);
+    }, 300);
   };
 
   const handleButtonAction = (action: ButtonAction) => {
     // Track button click event
     analytics?.track({
       event: 'button_clicked',
-      carouselId: carousel.id,
-      carouselName: carousel.name,
-      carouselVersion: carousel.version,
+      storyId: story.id,
+      storyName: story.name,
       screenIndex: currentIndex,
       screenId: currentScreen?.id || `screen_${currentIndex}`,
       elementType: 'button',
       properties: {
         actionType: action.type,
-        ...(action.value && { value: action.value }),
       },
     });
 
@@ -152,36 +167,18 @@ export function CarouselModal({
       case 'next':
         handleNext();
         break;
-      case 'previous':
-        handlePrevious();
-        break;
       case 'dismiss':
-        handleDismiss();
-        break;
-      case 'complete':
         onComplete(responsesRef.current);
-        break;
-      case 'url':
-      case 'deeplink':
-        if (action.value) {
-          Linking.openURL(action.value).catch((err) =>
-            console.error('[Snoopr] Failed to open URL/deeplink:', err)
-          );
-        }
-        break;
-      case 'navigate':
-        // Navigate to a specific screen - this could be handled by parent
-        console.log('[Snoopr] Navigate action:', action.value);
         break;
     }
   };
 
   // Safety check - ensure currentIndex is valid
-  const safeIndex = Math.min(currentIndex, carousel.screens.length - 1);
-  const currentScreen = carousel.screens[safeIndex];
+  const safeIndex = Math.min(currentIndex, story.screens.length - 1);
+  const currentScreen = story.screens[safeIndex];
 
   if (!currentScreen) {
-    console.warn('[Snoopr] No screens in carousel');
+    logger.warn('No screens in story');
     return null;
   }
 
@@ -191,23 +188,27 @@ export function CarouselModal({
       animationType="slide"
       onRequestClose={handleDismiss}
       statusBarTranslucent
-      testID="carousel-modal"
+      testID="story-modal"
     >
-      <SafeAreaView style={styles.container}>
-        <CarouselScreen
-          screen={currentScreen}
-          onButtonAction={handleButtonAction}
-          onSelectionChange={handleSelectionChange}
-          onToggleChange={handleToggleChange}
-          currentStep={safeIndex + 1}
-          totalSteps={carousel.screens.length}
-        />
-
-        <ProgressIndicator
-          total={carousel.screens.length}
-          current={safeIndex}
-        />
-      </SafeAreaView>
+      <ThemeProvider
+        themeMode={story.themeMode}
+        colorSchemePreference={colorSchemePreference}
+        screenOverridesLight={currentScreen.themeOverridesLight}
+        screenOverridesDark={currentScreen.themeOverridesDark}
+        onModeChange={onColorSchemeChange}
+      >
+        <SafeAreaView style={styles.container}>
+          <StoryScreen
+            screen={currentScreen}
+            onButtonAction={handleButtonAction}
+            onSelectionChange={handleSelectionChange}
+            onToggleChange={handleToggleChange}
+            currentStep={safeIndex + 1}
+            totalSteps={story.screens.length}
+          />
+          {/* Default progress bar removed - users should add their own via canvas elements */}
+        </SafeAreaView>
+      </ThemeProvider>
     </Modal>
   );
 }

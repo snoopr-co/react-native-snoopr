@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, ViewStyle, TextStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { NotificationCardElement } from '../types/elements';
 
 interface NotificationCardRendererProps {
@@ -31,6 +32,17 @@ export function NotificationCardRenderer({ element }: NotificationCardRendererPr
   const bodyFontSize = 13 * scaleFactor;
   const metaFontSize = 11 * scaleFactor;
 
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+
+  // Resolve colors
+  const backgroundColor = resolveBackgroundColor(
+    element as any,
+    element.backgroundColor
+  );
+  const timeColor = resolveColor(element as any, 'timeColor', element.timeColor);
+  const titleColor = resolveColor(element as any, 'titleColor', element.titleColor);
+  const bodyColor = resolveColor(element as any, 'bodyColor', element.bodyColor);
+
   const containerStyle: ViewStyle = {
     position: 'absolute',
     left: scaled.x,
@@ -38,7 +50,7 @@ export function NotificationCardRenderer({ element }: NotificationCardRendererPr
     width: scaled.width,
     height: scaled.height,
     opacity: element.opacity,
-    backgroundColor: element.backgroundColor,
+    backgroundColor: backgroundColor,
     borderRadius,
     padding,
   };
@@ -51,26 +63,26 @@ export function NotificationCardRenderer({ element }: NotificationCardRendererPr
 
   const appNameStyle: TextStyle = {
     fontSize: metaFontSize,
-    color: element.timeColor,
+    color: timeColor,
     marginLeft: padding / 2,
     flex: 1,
   };
 
   const timeStyle: TextStyle = {
     fontSize: metaFontSize,
-    color: element.timeColor,
+    color: timeColor,
   };
 
   const titleStyle: TextStyle = {
     fontSize: titleFontSize,
     fontWeight: '600',
-    color: element.titleColor,
+    color: titleColor,
     marginBottom: 2,
   };
 
   const bodyStyle: TextStyle = {
     fontSize: bodyFontSize,
-    color: element.bodyColor,
+    color: bodyColor,
     lineHeight: bodyFontSize * 1.3,
   };
 

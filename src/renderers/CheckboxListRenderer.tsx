@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ViewStyle, TextStyle, ScrollView } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { CheckboxListElement } from '../types/elements';
 
 interface CheckboxListRendererProps {
@@ -61,6 +62,25 @@ export function CheckboxListRenderer({ element, onSelectionChange }: CheckboxLis
     opacity: element.opacity,
   };
 
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+
+  // Resolve colors
+  const itemBackgroundColor = resolveBackgroundColor(
+    element as any,
+    element.itemBackgroundColor
+  );
+  const itemBackgroundColorSelected = resolveBackgroundColor(
+    element as any,
+    element.itemBackgroundColorSelected
+  );
+  const checkboxColor = resolveColor(element as any, 'checkboxColor', element.checkboxColor);
+  const checkboxColorChecked = resolveColor(
+    element as any,
+    'checkboxColorChecked',
+    element.checkboxColorChecked
+  );
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+
   return (
     <View style={containerStyle}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -73,8 +93,8 @@ export function CheckboxListRenderer({ element, onSelectionChange }: CheckboxLis
             alignItems: 'center',
             padding: itemPadding,
             backgroundColor: isSelected
-              ? element.itemBackgroundColorSelected
-              : element.itemBackgroundColor,
+              ? itemBackgroundColorSelected
+              : itemBackgroundColor,
             borderRadius: itemPadding / 2,
             marginBottom: isLast ? 0 : itemGap,
           };
@@ -82,7 +102,7 @@ export function CheckboxListRenderer({ element, onSelectionChange }: CheckboxLis
           const labelStyle: TextStyle = {
             flex: 1,
             fontSize: labelFontSize,
-            color: element.labelColor,
+            color: labelColor,
             marginLeft: itemPadding / 2,
           };
 
@@ -91,8 +111,8 @@ export function CheckboxListRenderer({ element, onSelectionChange }: CheckboxLis
             height: checkboxSize,
             borderRadius: 4,
             borderWidth: 2,
-            borderColor: isSelected ? element.checkboxColorChecked : element.checkboxColor,
-            backgroundColor: isSelected ? element.checkboxColorChecked : 'transparent',
+            borderColor: isSelected ? checkboxColorChecked : checkboxColor,
+            backgroundColor: isSelected ? checkboxColorChecked : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
           };

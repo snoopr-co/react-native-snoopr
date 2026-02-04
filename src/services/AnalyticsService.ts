@@ -64,9 +64,10 @@ export class AnalyticsService {
   private debug: boolean = false;
 
   private queue: AnalyticsEvent[] = [];
-  private batchTimer?: ReturnType<typeof setInterval>;
+  private batchTimer?: NodeJS.Timeout;
   private isSending: boolean = false;
   private retryCount: number = 0;
+  private initPromise: Promise<void>;
 
   // Rate limiting state
   private eventCount: number = 0;
@@ -91,10 +92,21 @@ export class AnalyticsService {
         'Analytics will be disabled.'
       );
       this.enabled = false;
+      this.initPromise = Promise.resolve();
       return;
     }
 
-    this.initialize();
+    this.initPromise = this.initialize();
+  }
+
+  /**
+   * Wait for service initialization to complete
+   * ensuring deviceId is loaded/created
+   */
+  async waitForInitialization(): Promise<void> {
+    if (this.initPromise) {
+      await this.initPromise;
+    }
   }
 
   /**
@@ -378,8 +390,8 @@ export class AnalyticsService {
   /**
    * Set user ID
    */
-  setUserId(userId: string): void {
-    this.userId = userId;
+  setUserId(userId: string | null | undefined): void {
+    this.userId = userId || undefined;
     this.log('User ID set:', userId);
   }
 

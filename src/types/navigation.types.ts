@@ -1,5 +1,5 @@
 /**
- * Navigation configuration types for carousel behavior
+ * Navigation configuration types for story behavior
  */
 
 /**
@@ -15,7 +15,7 @@ export interface AutoAdvanceConfig {
 }
 
 /**
- * Navigation configuration for carousel
+ * Navigation configuration for story
  */
 export interface NavigationConfig {
   // Swipe gesture

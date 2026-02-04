@@ -1,16 +1,16 @@
 import React, { createContext, useContext, ReactNode } from 'react';
-import { STATIC_CAROUSELS } from '../data/staticCarousels';
-import type { Carousel } from '../types/carousel';
+import { STATIC_STORIES } from '../data/staticStories';
+import type { Story } from '../types/story';
 
 interface ConfigContextValue {
-  getCarousel: (id: string) => Carousel | undefined;
-  hasCarousel: (id: string) => boolean;
+  getStory: (id: string) => Story | undefined;
+  hasStory: (id: string) => boolean;
 }
 
 const ConfigContext = createContext<ConfigContextValue | undefined>(undefined);
 
 /**
- * Hook to access carousel configuration
+ * Hook to access story configuration
  *
  * @throws Error if used outside ConfigProvider
  */
@@ -27,7 +27,7 @@ interface ConfigProviderProps {
 }
 
 /**
- * ConfigProvider - Provides access to carousel configuration data
+ * ConfigProvider - Provides access to story configuration data
  *
  * In Phase 1, loads from static data.
  * In Phase 2, will load from Firestore.
@@ -35,17 +35,17 @@ interface ConfigProviderProps {
  * @param children - React children to wrap
  */
 export function ConfigProvider({ children }: ConfigProviderProps) {
-  const getCarousel = (id: string): Carousel | undefined => {
-    return STATIC_CAROUSELS[id];
+  const getStory = (id: string): Story | undefined => {
+    return STATIC_STORIES[id];
   };
 
-  const hasCarousel = (id: string): boolean => {
-    return id in STATIC_CAROUSELS;
+  const hasStory = (id: string): boolean => {
+    return id in STATIC_STORIES;
   };
 
   const value: ConfigContextValue = {
-    getCarousel,
-    hasCarousel,
+    getStory,
+    hasStory,
   };
 
   return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>;

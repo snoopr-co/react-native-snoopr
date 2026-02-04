@@ -1,17 +1,18 @@
-import type { Carousel } from '../types/carousel';
+import type { Story } from '../types/story';
 import type { ExperimentAssignment } from '../types/analytics.types';
 import { API_BASE_URL, CDN_URL } from '../config/default-config';
+import { logger } from '../utils/logger';
 
 /**
  * Result of fetching a live story, includes experiment assignment if applicable
  */
 export interface FetchStoryResult {
-  story: Carousel;
+  story: Story;
   experiment: ExperimentAssignment | null;
 }
 
 /**
- * API Service for fetching carousel data from the backend
+ * API Service for fetching story data from the backend
  *
  * URLs are configured in src/config/default-config.ts
  * SDK users cannot override these - they are controlled by the SDK package
@@ -33,7 +34,7 @@ export class ApiService {
    */
   setVisitorId(visitorId: string): void {
     this.visitorId = visitorId;
-    console.log('[Snoopr API] Visitor ID set for A/B testing:', visitorId);
+    logger.log('[API] Visitor ID set for A/B testing:', visitorId);
   }
 
   /**
@@ -42,7 +43,7 @@ export class ApiService {
    */
   setUserId(userId: string | null): void {
     this.userId = userId;
-    console.log('[Snoopr API] User ID set for A/B testing:', userId || '(cleared)');
+    logger.log('[API] User ID set for A/B testing:', userId || '(cleared)');
   }
 
   /**
@@ -63,31 +64,31 @@ export class ApiService {
    * ```
    */
   async fetchLiveStory(appId: string, storyVersion: string): Promise<FetchStoryResult | null> {
-    console.log('[Snoopr API] ========================================');
-    console.log('[Snoopr API] 🚀 Starting fetchLiveStory request');
-    console.log('[Snoopr API] Parameters:', { appId, storyVersion });
+    logger.log('[API] ========================================');
+    logger.log('[API] 🚀 Starting fetchLiveStory request');
+    logger.log('[API] Parameters:', { appId, storyVersion });
 
     // Try CDN first if configured (recommended for production)
     if (this.cdnUrl) {
-      console.log('[Snoopr API] ========================================');
-      console.log('[Snoopr API] 🌐 USING CLOUDFRONT CDN (Primary)');
-      console.log('[Snoopr API] CDN URL:', this.cdnUrl);
-      console.log('[Snoopr API] ========================================');
+      logger.log('[API] ========================================');
+      logger.log('[API] 🌐 USING CLOUDFRONT CDN (Primary)');
+      logger.log('[API] CDN URL:', this.cdnUrl);
+      logger.log('[API] ========================================');
       const cdnResult = await this.fetchFromCDN(appId, storyVersion);
       if (cdnResult) {
         return cdnResult;
       }
-      console.log('[Snoopr API] ⚠️ CDN fetch failed, falling back to API Gateway...');
+      logger.log('[API] ⚠️ CDN fetch failed, falling back to API Gateway...');
     } else {
-      console.log('[Snoopr API] ⚠️ No CDN URL configured - using API Gateway directly');
+      logger.log('[API] ⚠️ No CDN URL configured - using API Gateway directly');
     }
 
     // Fallback to API Gateway (no A/B testing support)
-    console.log('[Snoopr API] ========================================');
-    console.log('[Snoopr API] 🔄 USING API GATEWAY (Fallback)');
-    console.log('[Snoopr API] API URL:', this.baseUrl);
-    console.log('[Snoopr API] ⚠️ Note: A/B testing not available via API Gateway fallback');
-    console.log('[Snoopr API] ========================================');
+    logger.log('[API] ========================================');
+    logger.log('[API] 🔄 USING API GATEWAY (Fallback)');
+    logger.log('[API] API URL:', this.baseUrl);
+    logger.log('[API] ⚠️ Note: A/B testing not available via API Gateway fallback');
+    logger.log('[API] ========================================');
     return this.fetchFromAPI(appId, storyVersion);
   }
 
@@ -100,29 +101,31 @@ export class ApiService {
       // CDN URL format: https://d123456.cloudfront.net/app-xxx/v1/live.json
       const url = `${this.cdnUrl}/${appId}/${storyVersion}/live.json`;
 
-      console.log('[Snoopr CDN] ========================================');
-      console.log('[Snoopr CDN] 📡 FETCHING STORY FROM CLOUDFRONT');
-      console.log('[Snoopr CDN] Full URL:', url);
-      console.log('[Snoopr CDN] ========================================');
+      logger.log('[CDN] ========================================');
+      logger.log('[CDN] 📡 FETCHING STORY FROM CLOUDFRONT');
+      logger.log('[CDN] Full URL:', url);
+      logger.log('[CDN] ========================================');
 
       // Build headers for A/B testing
       const headers: Record<string, string> = {
         'Accept': 'application/json',
+        // Prevent client-side disk caching (Android OkHttp) while still using CDN cache
+        'Cache-Control': 'no-cache',
       };
 
       // Include visitor ID for experiment assignment (required for A/B testing)
       if (this.visitorId) {
         headers['x-snoopr-visitor-id'] = this.visitorId;
-        console.log('[Snoopr CDN] 🧪 A/B Testing: Sending visitor ID');
+        logger.log('[CDN] 🧪 A/B Testing: Sending visitor ID');
       }
 
       // Include user ID if set (takes precedence for logged-in users)
       if (this.userId) {
         headers['x-snoopr-user-id'] = this.userId;
-        console.log('[Snoopr CDN] 🧪 A/B Testing: Sending user ID');
+        logger.log('[CDN] 🧪 A/B Testing: Sending user ID');
       }
 
-      console.log('[Snoopr CDN] 📤 Making HTTP GET request...');
+      logger.log('[CDN] 📤 Making HTTP GET request...');
       const requestStartTime = Date.now();
 
       const response = await fetch(url, {
@@ -131,10 +134,10 @@ export class ApiService {
       });
 
       const requestDuration = Date.now() - requestStartTime;
-      console.log(`[Snoopr CDN] ⏱️ Request completed in ${requestDuration}ms`);
+      logger.log(`⏱️ CDN Request completed in ${requestDuration}ms`);
 
       if (!response.ok) {
-        console.warn(`[Snoopr CDN] ⚠️ CDN request failed: ${response.status}`);
+        logger.warn(`⚠️ CDN request failed: ${response.status}`);
         return null;
       }
 
@@ -145,31 +148,31 @@ export class ApiService {
       let experiment: ExperimentAssignment | null = null;
       if (experimentId && variantId) {
         experiment = { experimentId, variantId };
-        console.log('[Snoopr CDN] 🧪 A/B Testing: User assigned to experiment');
-        console.log('[Snoopr CDN]    Experiment ID:', experimentId);
-        console.log('[Snoopr CDN]    Variant ID:', variantId);
+        logger.log('[CDN] 🧪 A/B Testing: User assigned to experiment');
+        logger.log('[CDN]    Experiment ID:', experimentId);
+        logger.log('[CDN]    Variant ID:', variantId);
       }
 
       const data = await response.json();
 
-      console.log('[Snoopr CDN] ========================================');
-      console.log('[Snoopr CDN] ✅ SUCCESS: Story fetched from CloudFront');
-      console.log('[Snoopr CDN] Story data:', {
+      logger.log('[CDN] ========================================');
+      logger.log('[CDN] ✅ SUCCESS: Story fetched from CloudFront');
+      logger.log('[CDN] Story data:', {
         id: data.id,
         name: data.name,
         screensCount: data.screens?.length || 0,
       });
       if (experiment) {
-        console.log('[Snoopr CDN] Experiment:', experiment);
+        logger.log('[CDN] Experiment:', experiment);
       }
-      console.log('[Snoopr CDN] ========================================');
+      logger.log('[CDN] ========================================');
 
       return {
-        story: data as Carousel,
+        story: data as Story,
         experiment,
       };
     } catch (error) {
-      console.error('[Snoopr CDN] ❌ CDN fetch error:', error instanceof Error ? error.message : String(error));
+      logger.error('[CDN] ❌ CDN fetch error:', error instanceof Error ? error.message : String(error));
       return null;
     }
   }
@@ -183,11 +186,11 @@ export class ApiService {
       // Construct the URL with query parameters
       const url = `${this.baseUrl}/v1/stories/live?appId=${encodeURIComponent(appId)}&storyVersion=${encodeURIComponent(storyVersion)}`;
 
-      console.log('[Snoopr API] ========================================');
-      console.log('[Snoopr API] 📡 FETCHING STORY FROM API GATEWAY');
-      console.log('[Snoopr API] Full URL:', url);
-      console.log('[Snoopr API] ========================================');
-      console.log('[Snoopr API] 📤 Making HTTP GET request...');
+      logger.log('[API] ========================================');
+      logger.log('[API] 📡 FETCHING STORY FROM API GATEWAY');
+      logger.log('[API] Full URL:', url);
+      logger.log('[API] ========================================');
+      logger.log('[API] 📤 Making HTTP GET request...');
 
       const requestStartTime = Date.now();
 
@@ -196,12 +199,14 @@ export class ApiService {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          // Prevent client-side disk caching (Android OkHttp)
+          'Cache-Control': 'no-cache',
         },
       });
 
       const requestDuration = Date.now() - requestStartTime;
-      console.log(`[Snoopr API] ⏱️ Request completed in ${requestDuration}ms`);
-      console.log('[Snoopr API] 📥 Response:', {
+      logger.log(`[API] ⏱️ Request completed in ${requestDuration}ms`);
+      logger.log('[API] 📥 Response:', {
         status: response.status,
         statusText: response.statusText,
         ok: response.ok,
@@ -211,47 +216,47 @@ export class ApiService {
       });
 
       if (response.status === 404) {
-        console.warn('[Snoopr API] ⚠️ 404 Not Found');
-        console.warn(
-          `[Snoopr API] No live story found for appId=${appId}, storyVersion=${storyVersion}`
+        logger.warn('[API] ⚠️ 404 Not Found');
+        logger.warn(
+          `[API] No live story found for appId=${appId}, storyVersion=${storyVersion}`
         );
-        console.warn('[Snoopr API] This could mean:');
-        console.warn('[Snoopr API] 1. No story exists for this app+version combination');
-        console.warn('[Snoopr API] 2. Story exists but is not marked as "live"');
-        console.warn('[Snoopr API] 3. Wrong appId or storyVersion');
-        console.warn('[Snoopr API] 4. Account is suspended and stories have been removed from CDN');
+        logger.warn('[API] This could mean:');
+        logger.warn('[API] 1. No story exists for this app+version combination');
+        logger.warn('[API] 2. Story exists but is not marked as "live"');
+        logger.warn('[API] 3. Wrong appId or storyVersion');
+        logger.warn('[API] 4. Account is suspended and stories have been removed from CDN');
         return null;
       }
 
       if (response.status === 402) {
-        console.error('[Snoopr API] ❌ 402 Payment Required - Account Suspended');
-        console.error('[Snoopr API] Story access is blocked until the account is reactivated.');
-        console.error('[Snoopr API] Please update payment method in the Snoopr dashboard.');
+        logger.error('[API] ❌ 402 Payment Required - Account Suspended');
+        logger.error('[API] Story access is blocked until the account is reactivated.');
+        logger.error('[API] Please update payment method in the Snoopr dashboard.');
         return null;
       }
 
       if (!response.ok) {
-        console.error('[Snoopr API] ❌ HTTP Error');
-        console.error(`[Snoopr API] Status: ${response.status} ${response.statusText}`);
+        logger.error('[API] ❌ HTTP Error');
+        logger.error(`[API] Status: ${response.status} ${response.statusText}`);
 
         try {
           const errorText = await response.text();
-          console.error('[Snoopr API] Response body:', errorText);
+          logger.error('[API] Response body:', errorText);
         } catch (e) {
-          console.error('[Snoopr API] Could not read error response body');
+          logger.error('[API] Could not read error response body');
         }
 
         return null;
       }
 
-      console.log('[Snoopr API] 📦 Parsing JSON response...');
+      logger.log('[API] 📦 Parsing JSON response...');
 
       // Parse the JSON response
       const data = await response.json();
 
-      console.log('[Snoopr API] ========================================');
-      console.log('[Snoopr API] ✅ SUCCESS: Story fetched from API Gateway');
-      console.log('[Snoopr API] Story data:', {
+      logger.log('[API] ========================================');
+      logger.log('[API] ✅ SUCCESS: Story fetched from API Gateway');
+      logger.log('[API] Story data:', {
         id: data.id,
         name: data.name,
         status: data.status,
@@ -259,46 +264,46 @@ export class ApiService {
         storyVersion: data.storyVersion,
         screensCount: data.screens?.length || 0,
       });
-      console.log('[Snoopr API] ⚠️ Note: No experiment assignment (API Gateway fallback)');
-      console.log('[Snoopr API] ========================================');
+      logger.log('[API] ⚠️ Note: No experiment assignment (API Gateway fallback)');
+      logger.log('[API] ========================================');
 
       // API Gateway doesn't do A/B routing, so experiment is null
       return {
-        story: data as Carousel,
+        story: data as Story,
         experiment: null,
       };
     } catch (error) {
-      console.error('[Snoopr API] ========================================');
-      console.error('[Snoopr API] ❌ FATAL ERROR in fetchFromAPI');
-      console.error('[Snoopr API] Error type:', error instanceof Error ? error.name : typeof error);
-      console.error('[Snoopr API] Error message:', error instanceof Error ? error.message : String(error));
-      console.error('[Snoopr API] Stack trace:', error instanceof Error ? error.stack : 'N/A');
-      console.error('[Snoopr API] This could be a network error, CORS issue, or invalid URL');
-      console.error('[Snoopr API] ========================================');
+      logger.error('[API] ========================================');
+      logger.error('[API] ❌ FATAL ERROR in fetchFromAPI');
+      logger.error('[API] Error type:', error instanceof Error ? error.name : typeof error);
+      logger.error('[API] Error message:', error instanceof Error ? error.message : String(error));
+      logger.error('[API] Stack trace:', error instanceof Error ? error.stack : 'N/A');
+      logger.error('[API] This could be a network error, CORS issue, or invalid URL');
+      logger.error('[API] ========================================');
       return null;
     }
   }
 
   /**
    * @deprecated Use fetchLiveStory instead
-   * Fetch a carousel from the API (legacy method)
+   * Fetch a story from the API (legacy method)
    *
    * @param appId - The app ID (passed from SnooprProvider)
-   * @param carouselId - The carousel/screen ID (e.g., 'welcome-carousel')
-   * @returns Promise that resolves to the Carousel data
+   * @param storyId - The story/screen ID (e.g., 'welcome-story')
+   * @returns Promise that resolves to the Story data
    *
    * @example
    * ```ts
    * const service = new ApiService();
-   * const carousel = await service.fetchCarousel('snoopr-demo', 'welcome-carousel');
+   * const story = await service.fetchStory('snoopr-demo', 'welcome-story');
    * ```
    */
-  async fetchCarousel(appId: string, carouselId: string): Promise<Carousel | null> {
+  async fetchStory(appId: string, storyId: string): Promise<Story | null> {
     try {
-      // Construct the objectId - prepend 'carousel#' if not already present
-      const objectId = carouselId.startsWith('carousel#')
-        ? carouselId
-        : `carousel#${carouselId}`;
+      // Construct the objectId - prepend 'story#' if not already present
+      const objectId = storyId.startsWith('story#')
+        ? storyId
+        : `story#${storyId}`;
 
       // URL-encode the objectId (specifically the # character becomes %23)
       const encodedObjectId = encodeURIComponent(objectId);
@@ -306,19 +311,21 @@ export class ApiService {
       // Construct the full URL
       const url = `${this.baseUrl}/v1/fetch/${appId}/${encodedObjectId}`;
 
-      console.log(`[Snoopr API] Fetching carousel: ${url}`);
+      logger.log(`[API] Fetching story: ${url}`);
 
       // Fetch the data
       const response = await fetch(url, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          // Prevent client-side disk caching (Android OkHttp)
+          'Cache-Control': 'no-cache',
         },
       });
 
       if (!response.ok) {
-        console.error(
-          `[Snoopr API] Failed to fetch carousel: ${response.status} ${response.statusText}`
+        logger.error(
+          `[API] Failed to fetch story: ${response.status} ${response.statusText}`
         );
         return null;
       }
@@ -326,11 +333,11 @@ export class ApiService {
       // Parse the JSON response
       const data = await response.json();
 
-      console.log(`[Snoopr API] Successfully fetched carousel: ${carouselId}`);
+      logger.log(`[API] Successfully fetched story: ${storyId}`);
 
-      return data as Carousel;
+      return data as Story;
     } catch (error) {
-      console.error('[Snoopr API] Error fetching carousel:', error);
+      logger.error('[API] Error fetching story:', error);
       return null;
     }
   }

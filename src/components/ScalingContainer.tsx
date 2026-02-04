@@ -21,23 +21,34 @@ import {
   getScaledDimensions,
 } from '../constants/canvas';
 
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
+import type { Screen } from '../types/story';
+
 interface ScalingContainerProps {
   children: React.ReactNode;
-  backgroundColor?: string;
+  screen: Screen;
 }
 
 /**
  * Container that handles responsive scaling of canvas content
  *
  * @param children - Canvas content (screens and elements)
- * @param backgroundColor - Background color for the container
+ * @param screen - Screen configuration for background resolution
  */
 export function ScalingContainer({
   children,
-  backgroundColor = '#000000',
+  screen,
 }: ScalingContainerProps) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { resolve } = usePropertyResolver();
+
+  // Resolve background color (theme aware)
+  const backgroundColor = resolve(
+    screen.canvas,
+    'backgroundColor',
+    '#FFFFFF' // Default to white if not set
+  );
 
   // Calculate available space within safe areas
   const availableWidth = windowWidth - insets.left - insets.right;

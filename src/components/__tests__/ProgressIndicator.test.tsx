@@ -115,7 +115,7 @@ describe('ProgressIndicator', () => {
     );
   });
 
-  it('should not render for single screen carousel', () => {
+  it('should not render for single screen story', () => {
     const { queryByTestId } = render(
       <ProgressIndicator total={1} current={0} />
     );

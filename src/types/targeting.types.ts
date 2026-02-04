@@ -1,5 +1,5 @@
 /**
- * Targeting types for showing carousels to specific user segments
+ * Targeting types for showing storys to specific user segments
  */
 
 /**
@@ -24,14 +24,14 @@ export interface BehaviorTargeting {
   minSessionCount?: number;
   /** Minimum number of screen views */
   minScreenViews?: number;
-  /** User must have completed this carousel */
-  hasCompletedCarousel?: string;
-  /** User must NOT have completed this carousel */
-  hasNotCompletedCarousel?: string;
+  /** User must have completed this story */
+  hasCompletedStory?: string;
+  /** User must NOT have completed this story */
+  hasNotCompletedStory?: string;
 }
 
 /**
- * Targeting rules for showing carousels
+ * Targeting rules for showing storys
  */
 export interface TargetingRules {
   /** User segments (admin-defined groups) */

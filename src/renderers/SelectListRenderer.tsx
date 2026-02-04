@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ViewStyle, TextStyle, ScrollView } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { SelectListElement } from '../types/elements';
 
 interface SelectListRendererProps {
@@ -79,6 +80,40 @@ export function SelectListRenderer({ element, onSelectionChange }: SelectListRen
     opacity: element.opacity,
   };
 
+  const { resolveColor, resolveBackgroundColor, resolve: resolveProp } = usePropertyResolver();
+
+  // Resolve collection colors
+  const itemBackgroundColor = resolveBackgroundColor(
+    element as any,
+    element.itemBackgroundColor
+  ) as string;
+  const itemBackgroundColorSelected = resolveProp(
+    element as any,
+    'itemBackgroundColorSelected',
+    element.itemBackgroundColorSelected
+  ) as string;
+  const itemBorderColor = resolveColor(
+    element as any,
+    'itemBorderColor',
+    element.itemBorderColor
+  );
+  const itemBorderColorSelected = resolveColor(
+    element as any,
+    'itemBorderColorSelected',
+    element.itemBorderColorSelected
+  );
+  const labelColor = resolveColor(element, 'labelColor', element.labelColor);
+  const secondaryLabelColor = resolveColor(
+    element as any,
+    'secondaryLabelColor',
+    element.secondaryLabelColor ?? '#a1a1aa'
+  );
+  const checkboxColor = resolveColor(
+    element as any,
+    'checkboxColor',
+    element.checkboxColor ?? itemBorderColorSelected
+  );
+
   return (
     <View style={containerStyle}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -92,12 +127,12 @@ export function SelectListRenderer({ element, onSelectionChange }: SelectListRen
             padding: itemPadding,
             borderRadius: itemBorderRadius,
             backgroundColor: isSelected
-              ? element.itemBackgroundColorSelected
-              : element.itemBackgroundColor,
+              ? itemBackgroundColorSelected
+              : itemBackgroundColor,
             borderWidth: 1,
             borderColor: isSelected
-              ? element.itemBorderColorSelected
-              : element.itemBorderColor,
+              ? itemBorderColorSelected
+              : itemBorderColor,
             marginBottom: isLast ? 0 : itemGap,
           };
 
@@ -105,12 +140,12 @@ export function SelectListRenderer({ element, onSelectionChange }: SelectListRen
             flex: 1,
             fontSize: labelFontSize,
             fontWeight: String(element.labelFontWeight) as TextStyle['fontWeight'],
-            color: element.labelColor,
+            color: labelColor,
           };
 
           const secondaryLabelStyle: TextStyle = {
             fontSize: secondaryLabelFontSize,
-            color: element.secondaryLabelColor ?? '#a1a1aa',
+            color: secondaryLabelColor,
             marginTop: 2,
           };
 
@@ -140,10 +175,10 @@ export function SelectListRenderer({ element, onSelectionChange }: SelectListRen
                     borderRadius: 4,
                     borderWidth: 2,
                     borderColor: isSelected
-                      ? element.checkboxColor ?? element.itemBorderColorSelected
-                      : element.itemBorderColor,
+                      ? checkboxColor
+                      : itemBorderColor,
                     backgroundColor: isSelected
-                      ? element.checkboxColor ?? element.itemBorderColorSelected
+                      ? checkboxColor
                       : 'transparent',
                     alignItems: 'center',
                     justifyContent: 'center',

@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Image, TouchableOpacity, ViewStyle } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { ImageSelectGridElement } from '../types/elements';
 
 interface ImageSelectGridRendererProps {
@@ -70,6 +71,19 @@ export function ImageSelectGridRenderer({ element, onSelectionChange }: ImageSel
     flexWrap: 'wrap',
   };
 
+  const { resolveColor, resolveBackgroundColor } = usePropertyResolver();
+
+  // Resolve colors
+  const selectedBorderColor = resolveColor(
+    element as any,
+    'selectedBorderColor',
+    element.selectedBorderColor
+  );
+  const selectedOverlayColor = resolveBackgroundColor(
+    element as any,
+    element.selectedOverlayColor
+  ) as string;
+
   return (
     <View style={containerStyle}>
       {element.items.map((item, index) => {
@@ -92,7 +106,7 @@ export function ImageSelectGridRenderer({ element, onSelectionChange }: ImageSel
           borderRadius,
           overflow: 'hidden',
           borderWidth: showBorder ? selectedBorderWidth : 0,
-          borderColor: element.selectedBorderColor,
+          borderColor: selectedBorderColor,
         };
 
         return (
@@ -127,7 +141,7 @@ export function ImageSelectGridRenderer({ element, onSelectionChange }: ImageSel
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  backgroundColor: element.selectedOverlayColor,
+                  backgroundColor: selectedOverlayColor,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -138,7 +152,7 @@ export function ImageSelectGridRenderer({ element, onSelectionChange }: ImageSel
                       width: 28,
                       height: 28,
                       borderRadius: 14,
-                      backgroundColor: element.selectedBorderColor,
+                      backgroundColor: selectedBorderColor,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}

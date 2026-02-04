@@ -1,16 +1,16 @@
-import type { Carousel } from '../types/carousel';
+import type { Story } from '../types/story';
 
 /**
- * Static carousel data for Phase 1 (before Firestore integration)
+ * Static story data for Phase 1 (before Firestore integration)
  *
- * This file contains sample carousels that demonstrate all element types
+ * This file contains sample storys that demonstrate all element types
  * and features. In Phase 2, this will be replaced with Firestore data.
  */
-export const STATIC_CAROUSELS: Record<string, Carousel> = {
-  'welcome-carousel': {
-    id: 'welcome-carousel',
-    name: 'Welcome Carousel',
-    description: 'Beautiful onboarding carousel with modern design',
+export const STATIC_STORIES: Record<string, Story> = {
+  'welcome-story': {
+    id: 'welcome-story',
+    name: 'Welcome Story',
+    description: 'Beautiful onboarding story with modern design',
     status: 'active',
     screens: [
       {
@@ -146,7 +146,7 @@ export const STATIC_CAROUSELS: Record<string, Carousel> = {
             height: 70,
             opacity: 0.9,
             hidden: false,
-            content: 'Create stunning onboarding experiences with beautiful, customizable carousels',
+            content: 'Create stunning onboarding experiences with beautiful, customizable storys',
             fontFamily: 'System',
             fontSize: 16,
             fontWeight: 400,
@@ -499,26 +499,7 @@ export const STATIC_CAROUSELS: Record<string, Carousel> = {
             color: '#475569',
             maxLines: 2,
           },
-          // Navigation buttons
-          {
-            id: 'button-back',
-            type: 'button',
-            x: 50,
-            y: 530,
-            width: 140,
-            height: 56,
-            opacity: 1,
-            hidden: false,
-            label: '← Back',
-            backgroundColor: '#F1F5F9',
-            textColor: '#475569',
-            fontSize: 16,
-            borderRadius: 14,
-            action: { type: 'previous' },
-            fontWeight: 600,
-            paddingVertical: 16,
-            paddingHorizontal: 28,
-          },
+          // Navigation button
           {
             id: 'button-next-2',
             type: 'button',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle, ScrollView } from 'react-native';
 import { useScaledElement } from '../hooks/useScaledElement';
+import { usePropertyResolver } from '../hooks/usePropertyResolver';
 import type { TimelineElement } from '../types/elements';
 
 interface TimelineRendererProps {
@@ -39,14 +40,23 @@ export function TimelineRenderer({ element }: TimelineRendererProps) {
     opacity: element.opacity,
   };
 
+  const { resolveColor } = usePropertyResolver();
+
+  // Resolve colors
+  const completedColor = resolveColor(element as any, 'completedColor', element.completedColor);
+  const currentColor = resolveColor(element as any, 'currentColor', element.currentColor);
+  const upcomingColor = resolveColor(element as any, 'upcomingColor', element.upcomingColor);
+  const titleColor = resolveColor(element, 'titleColor', element.titleColor);
+  const descriptionColor = resolveColor(element as any, 'descriptionColor', element.descriptionColor);
+
   const getStatusColor = (status: 'completed' | 'current' | 'upcoming') => {
     switch (status) {
       case 'completed':
-        return element.completedColor;
+        return completedColor;
       case 'current':
-        return element.currentColor;
+        return currentColor;
       case 'upcoming':
-        return element.upcomingColor;
+        return upcomingColor;
     }
   };
 
@@ -82,7 +92,7 @@ export function TimelineRenderer({ element }: TimelineRendererProps) {
             backgroundColor: isLast
               ? 'transparent'
               : element.items[index + 1]?.status === 'upcoming'
-              ? element.upcomingColor
+              ? upcomingColor
               : statusColor,
             marginTop: 4,
           };
@@ -96,13 +106,13 @@ export function TimelineRenderer({ element }: TimelineRendererProps) {
           const titleStyle: TextStyle = {
             fontSize: titleFontSize,
             fontWeight: '600',
-            color: element.titleColor,
+            color: titleColor,
             marginBottom: item.description ? 4 : 0,
           };
 
           const descriptionStyle: TextStyle = {
             fontSize: descriptionFontSize,
-            color: element.descriptionColor,
+            color: descriptionColor,
             lineHeight: descriptionFontSize * 1.4,
           };
 
